@@ -1,5 +1,7 @@
 #version 150
 
+#moj_import <lodestone:common_math.glsl>
+
 in vec2 texCoord;
 in vec4 vertexColor;
 
