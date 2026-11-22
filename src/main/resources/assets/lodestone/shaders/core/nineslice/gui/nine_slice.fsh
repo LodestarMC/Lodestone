@@ -6,6 +6,9 @@ in vec4 vertexColor;
 uniform sampler2D Sampler0;
 uniform vec2 Size;
 
+uniform float LumiTransparency;
+uniform vec4 ColorModulator;
+
 out vec4 fragColor;
 
 vec2 sliceUV(vec2 uv, vec2 size) {
@@ -30,5 +33,6 @@ vec2 sliceUV(vec2 uv, vec2 size) {
 void main() {
     vec2 uv = sliceUV(texCoord, Size);
     vec4 texture = texture(Sampler0, uv);
-    fragColor = texture * vertexColor;
+    vec4 color = transformColor(texture, LumiTransparency, vertexColor, ColorModulator);
+    fragColor = color;
 }
