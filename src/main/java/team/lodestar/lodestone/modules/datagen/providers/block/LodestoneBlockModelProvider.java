@@ -73,6 +73,11 @@ public final class LodestoneBlockModelProvider extends BlockModelProvider implem
         return super.getExistingFile(modified);
     }
 
+    public ModelFile.UncheckedModelFile getUncheckedFile(ResourceLocation path) {
+        var modified = DatagenSystemCommons.modifyModelParentPath(path);
+        return new ModelFile.UncheckedModelFile(modified);
+    }
+
     public BlockModelBuilder withExistingParent(Block block, ResourceLocation parent, String textureName) {
         String name = getBlockName(block);
         ResourceLocation texture = getBlockTexture(name);
