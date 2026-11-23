@@ -14,6 +14,7 @@ import java.util.function.Supplier;
 
 public class ScreenVFXBuilder extends AbstractVFXBuilder {
     public float x0 = 0, y0 = 0, x1 = 1, y1 = 1;
+    public float xOffset, yOffset;
     public int zLevel;
 
     Supplier<ShaderInstance> shader;
@@ -54,7 +55,7 @@ public class ScreenVFXBuilder extends AbstractVFXBuilder {
     }
 
     public final ScreenVFXBuilder updateVertexFormat() {
-        return (ScreenVFXBuilder) setFormat(getShader().get().getVertexFormat());
+        return setFormat(getShader().get().getVertexFormat());
     }
 
     public ScreenVFXBuilder setLight(int light) {
@@ -71,6 +72,16 @@ public class ScreenVFXBuilder extends AbstractVFXBuilder {
         this.y0 = y0;
         this.x1 = x1;
         this.y1 = y1;
+        return this;
+    }
+
+    public ScreenVFXBuilder clearOffset() {
+        return setOffset(0, 0);
+    }
+
+    public ScreenVFXBuilder setOffset(float xOffset, float yOffset) {
+        this.xOffset = xOffset;
+        this.yOffset = yOffset;
         return this;
     }
 
@@ -99,7 +110,7 @@ public class ScreenVFXBuilder extends AbstractVFXBuilder {
             }
             builder = tesselator.begin(mode, format);
         }
-        vertex(builder, stack.last(), x, y, zLevel, u, v);
+        vertex(builder, stack.last(), x+xOffset, y+yOffset, zLevel, u, v);
         placedVertices++;
         if (placedVertices == 4) {
             BufferUploader.drawWithShader(builder.buildOrThrow());
