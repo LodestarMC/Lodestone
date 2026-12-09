@@ -14,12 +14,12 @@ public class InventoryGroupingSystem extends InventoryInsertCondition {
         this.sections = Arrays.stream(sections).toList();
     }
 
-    public void processSection(LodestoneItemStackHandler inventory, int sectionIndex, SectionConsumer consumer) {
+    public void processSlots(LodestoneItemStackHandler inventory, int sectionIndex, SectionConsumer consumer) {
         var section = sections.get(sectionIndex);
         int start = section.startSlot;
         int end = section.endSlot;
         for (int i = start; i <= end; i++) {
-            consumer.processSlot(inventory, i);
+            consumer.processSlot(i, i-start);
         }
     }
 
@@ -35,7 +35,7 @@ public class InventoryGroupingSystem extends InventoryInsertCondition {
 
 
     public interface SectionConsumer {
-        void processSlot(LodestoneItemStackHandler inventory, int index);
+        void processSlot(int slotIndex, int sectionIndex);
     }
 
     public static class InventorySection {
