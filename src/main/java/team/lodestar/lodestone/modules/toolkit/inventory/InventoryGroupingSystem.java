@@ -1,9 +1,17 @@
 package team.lodestar.lodestone.modules.toolkit.inventory;
 
+import com.google.common.collect.ImmutableList;
 import net.minecraft.world.item.ItemStack;
+import team.lodestar.lodestone.modules.toolkit.inventory.handler.LodestoneItemStackHandler;
 
+import java.sql.Array;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.IntFunction;
 import java.util.function.Predicate;
 
 public class InventoryGroupingSystem extends InventoryInsertCondition {
@@ -24,13 +32,18 @@ public class InventoryGroupingSystem extends InventoryInsertCondition {
         return totalSlots;
     }
 
+    public List<ItemStack> getItemsInSection(LodestoneItemStackHandler inventory, int sectionIndex) {
+        return sections.get(sectionIndex).mapSlots(inventory::getStackInSlot);
+    }
+
     public void processSlots(int sectionIndex, SectionConsumer consumer) {
         var section = sections.get(sectionIndex);
-        int start = section.startSlot;
-        int end = section.endSlot;
-        for (int i = start; i <= end; i++) {
-            consumer.processSlot(i, i-start);
-        }
+        section.processSlots(consumer);
+    }
+
+    public <T> List<T> mapSlots(int sectionIndex, IntFunction<T> mapping) {
+        var section = sections.get(sectionIndex);
+        return section.mapSlots(mapping);
     }
 
     @Override
@@ -80,6 +93,20 @@ public class InventoryGroupingSystem extends InventoryInsertCondition {
 
         public boolean matches(int slot) {
             return slot >= startSlot && slot <= endSlot;
+        }
+
+        public void processSlots(SectionConsumer consumer) {
+            for (int i = startSlot; i <= endSlot; i++) {
+                consumer.processSlot(i, i-startSlot);
+            }
+        }
+
+        public <T> List<T> mapSlots(IntFunction<T> mapping) {
+            var result = new ArrayList<T>();
+            for (int i = startSlot; i <= endSlot; i++) {
+                result.add(mapping.apply(i));
+            }
+            return ImmutableList.copyOf(result);
         }
     }
 }
