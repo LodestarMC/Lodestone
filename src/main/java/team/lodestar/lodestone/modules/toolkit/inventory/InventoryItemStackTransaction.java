@@ -49,7 +49,7 @@ public class InventoryItemStackTransaction {
         return Math.min(leftover, clamp);
     }
 
-    public boolean wasSuccessful() {
+    public boolean wasChanged() {
         return !original.equals(updated);
     }
 }

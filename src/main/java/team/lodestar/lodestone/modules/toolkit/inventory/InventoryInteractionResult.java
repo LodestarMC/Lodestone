@@ -9,8 +9,7 @@ public record InventoryInteractionResult(
 
     public enum InteractionType {
         INSERT,
-        EXTRACT,
-        OTHER
+        EXTRACT
     }
 
     public static InventoryInteractionResultBuilder extract() {
@@ -25,18 +24,14 @@ public record InventoryInteractionResult(
         return new InventoryInteractionResultBuilder(interactionType);
     }
 
-    public static final InventoryInteractionResult EMPTY = InventoryInteractionResult.create(InteractionType.OTHER).build();
-
-    public boolean wasSuccessful() {
-        return internalChanges.wasSuccessful() || externalChanges.wasSuccessful();
+    public boolean wasChanged() {
+        return internalChanges.wasChanged() || externalChanges.wasChanged();
     }
 
     public ItemStack getTransferredItem() {
         return switch (interactionType()) {
             case INSERT -> internalChanges.getNonEmpty();
             case EXTRACT -> externalChanges.getNonEmpty();
-            case OTHER -> ItemStack.EMPTY;
         };
     }
-
 }

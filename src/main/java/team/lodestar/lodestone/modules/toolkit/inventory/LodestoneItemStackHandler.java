@@ -165,7 +165,7 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
 
     public final boolean interact(ServerLevel level, Player player, InteractionHand hand) {
         var result = performInteraction(level, player, hand);
-        return result.map(InventoryInteractionResult::wasSuccessful).orElse(false);
+        return result.map(InventoryInteractionResult::wasChanged).orElse(false);
     }
 
     public final Optional<InventoryInteractionResult> performInteraction(ServerLevel level, Player player, InteractionHand hand) {
@@ -175,81 +175,71 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
     public Optional<InventoryInteractionResult> performInteraction(ServerLevel level, Player player, ItemStack heldStack) {
         updateCaches();
         if (heldStack.isEmpty()) {
-            var extract = extractItem(level);
-            ItemHandlerHelper.giveItemToPlayer(player, extract.externalChanges().getUpdated());
-            if (extract.wasSuccessful()) {
-                return Optional.of(extract);
-            }
+            var optional = extractItem(level);
+            optional.ifPresent(result -> ItemHandlerHelper.giveItemToPlayer(player, result.externalChanges().getUpdated()));
+            return optional;
         } else {
-            var insert = insertItem(level, heldStack);
-            if (insert.wasSuccessful()) {
-                return Optional.of(insert);
-            }
+            return insertItem(level, heldStack);
         }
-        return Optional.empty();
     }
 
-    public InventoryInteractionResult extractItem(ServerLevel level) {
+    public Optional<InventoryInteractionResult> extractItem(ServerLevel level) {
         return extractItem(level, ItemStack::getCount);
     }
 
-    public InventoryInteractionResult extractItem(ServerLevel level, int amount) {
+    public Optional<InventoryInteractionResult> extractItem(ServerLevel level, int amount) {
         return extractItem(level, s -> amount);
     }
 
-    public InventoryInteractionResult extractItem(ServerLevel level, Function<ItemStack, Integer> amount) {
+    public Optional<InventoryInteractionResult> extractItem(ServerLevel level, Function<ItemStack, Integer> amount) {
         if (isEmpty()) {
-            return InventoryInteractionResult.EMPTY;
+            return Optional.empty();
         }
         var toExtract = nonEmptyItemStacks.getLast();
         int slot = stacks.indexOf(toExtract);
         var extracted = amount.apply(toExtract);
         var simulated = extractItem(slot, extracted, true);
         if (simulated.equals(ItemStack.EMPTY)) {
-            return InventoryInteractionResult.EMPTY;
+            return Optional.empty();
         }
-        var real = extractItem(slot, extracted, false);
-        var leftover = real.copyWithCount(real.getCount() - extracted);
+        var taken = extractItem(slot, extracted, false);
+        var leftover = taken.copyWithCount(taken.getCount() - extracted);
 
         var builder = InventoryInteractionResult.extract()
                 .internalChange(InventoryItemStackTransaction.updated(toExtract, leftover, slot))
-                .externalChange(InventoryItemStackTransaction.updated(ItemStack.EMPTY, real, slot));
-        var result = builder.build();
-        processResult(level, result);
-        return result;
+                .externalChange(InventoryItemStackTransaction.updated(ItemStack.EMPTY, taken, slot));
+        return Optional.of(builder.build());
     }
 
-    public InventoryInteractionResult insertItem(ServerLevel level, ItemStack stack) {
+    public Optional<InventoryInteractionResult> insertItem(ServerLevel level, ItemStack stack) {
         var simulated = insertItem(level, stack, true);
-        if (!simulated.wasSuccessful()) {
+        if (simulated.isEmpty()) {
             return simulated;
         }
-        var internalChanges = simulated.internalChanges();
-        int count = internalChanges.getExchangedCount(getAllowedItemSize());
+        var result = simulated.get();
+        int count = result.internalChanges().getExchangedCount(getAllowedItemSize());
         var input = stack.split(count);
         return insertItem(level, input, false);
     }
 
-    protected InventoryInteractionResult insertItem(ServerLevel level, ItemStack stack, boolean simulate) {
+    protected Optional<InventoryInteractionResult> insertItem(ServerLevel level, ItemStack stack, boolean simulate) {
         if (stack.isEmpty()) {
-            return InventoryInteractionResult.EMPTY;
+            return Optional.empty();
         }
-
-        var untouched = stack.copy();
+        var remaining = stack.copy();
         var builder = InventoryInteractionResult.insert();
         for (int i = 0; i < getSlots(); i++) {
             var current = getStackInSlot(0);
-            stack = insertItem(i, stack, simulate);
-            var inserted = untouched.copyWithCount(untouched.getCount()-stack.getCount());
+            remaining = insertItem(i, remaining, simulate);
+            int addedCount = remaining.getCount() - stack.getCount();
+            var inserted = remaining.copyWithCount(addedCount);
             builder.internalChange(InventoryItemStackTransaction.updated(current, inserted, i));
-            if (stack.isEmpty()) {
+            if (remaining.isEmpty()) {
                 break;
             }
         }
-        builder.externalChange(InventoryItemStackTransaction.updated(untouched, stack, -1));
-        var result = builder.build();
-        processResult(level, result);
-        return result;
+        builder.externalChange(InventoryItemStackTransaction.updated(stack, remaining, -1));
+        return Optional.of(builder.build());
     }
 
     protected void processResult(ServerLevel level, InventoryInteractionResult result) {

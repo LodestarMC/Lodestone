@@ -30,7 +30,7 @@ public class ItemStackMultiHandler extends CombinedInvWrapper {
             var recentHandler = inventories.get(recentInteractionIndex);
             interactionQueue.remove(recentHandler);
             var result = interact(level, recentHandler, player, hand);
-            if (result.map(InventoryInteractionResult::wasSuccessful).orElse(false)) {
+            if (result.map(InventoryInteractionResult::wasChanged).orElse(false)) {
                 return true;
             } else {
                 recentInteractionIndex = -1;
@@ -38,7 +38,7 @@ public class ItemStackMultiHandler extends CombinedInvWrapper {
         }
         for (LodestoneItemStackHandler handler : interactionQueue) {
             var result = interact(level, handler, player, hand);
-            if (result.map(InventoryInteractionResult::wasSuccessful).orElse(false)) {
+            if (result.map(InventoryInteractionResult::wasChanged).orElse(false)) {
                 recentInteractionIndex = inventories.indexOf(handler);
                 return true;
             }
