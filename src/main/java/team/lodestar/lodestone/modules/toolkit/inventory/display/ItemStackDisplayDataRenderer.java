@@ -5,7 +5,7 @@ import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.item.ItemDisplayContext;
-import team.lodestar.lodestone.modules.toolkit.inventory.LodestoneItemStackBlockHandler;
+import team.lodestar.lodestone.modules.toolkit.inventory.handler.LodestoneItemStackBlockHandler;
 
 import static net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY;
 

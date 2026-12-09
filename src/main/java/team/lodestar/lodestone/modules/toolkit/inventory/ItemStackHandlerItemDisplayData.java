@@ -11,6 +11,7 @@ import team.lodestar.lodestone.helpers.DataHelper;
 import team.lodestar.lodestone.modules.toolkit.blockentity.LodestoneBlockEntity;
 import team.lodestar.lodestone.modules.toolkit.blockentity.LodestoneBlockEntityTicker;
 import team.lodestar.lodestone.modules.toolkit.inventory.display.*;
+import team.lodestar.lodestone.modules.toolkit.inventory.handler.LodestoneItemStackBlockHandler;
 
 import java.util.Arrays;
 import java.util.List;

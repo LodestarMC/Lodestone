@@ -1,4 +1,4 @@
-package team.lodestar.lodestone.modules.toolkit.inventory;
+package team.lodestar.lodestone.modules.toolkit.inventory.handler;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -13,6 +13,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import team.lodestar.lodestone.modules.toolkit.inventory.InventoryInsertCondition;
+import team.lodestar.lodestone.modules.toolkit.inventory.InventoryInteractionResult;
+import team.lodestar.lodestone.modules.toolkit.inventory.ItemStackTransaction;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
@@ -26,7 +29,7 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
 
     protected final int slotCount;
     protected final int allowedItemSize;
-    protected final BiPredicate<LodestoneItemStackHandler, ItemStack> inputPredicate;
+    protected final InventoryInsertCondition insertCondition;
     protected final Runnable contentsChangeBehavior;
 
     protected ArrayList<ItemStack> nonEmptyItemStacks = new ArrayList<>();
@@ -37,11 +40,11 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
         return new LodestoneItemStackHandlerBuilder(slotCount);
     }
 
-    public LodestoneItemStackHandler(int slotCount, int allowedItemSize, BiPredicate<LodestoneItemStackHandler, ItemStack> inputPredicate, Runnable contentsChangeBehavior) {
+    public LodestoneItemStackHandler(int slotCount, int allowedItemSize, InventoryInsertCondition insertCondition, Runnable contentsChangeBehavior) {
         super(slotCount);
         this.slotCount = slotCount;
         this.allowedItemSize = allowedItemSize;
-        this.inputPredicate = inputPredicate;
+        this.insertCondition = insertCondition;
         this.contentsChangeBehavior = contentsChangeBehavior;
     }
 
@@ -51,10 +54,6 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
 
     public int getAllowedItemSize() {
         return allowedItemSize;
-    }
-
-    public BiPredicate<LodestoneItemStackHandler, ItemStack> getInputPredicate() {
-        return inputPredicate;
     }
 
     public NonNullList<ItemStack> getStacks() {
@@ -93,8 +92,8 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
 
     @Override
     public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
-        if (!getInputPredicate().test(this, stack)) {
-            return false;
+        if (insertCondition != null) {
+            return insertCondition.canInsert(this, stack, slot);
         }
         return super.isItemValid(slot, stack);
     }
@@ -206,9 +205,11 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
         var leftover = taken.copyWithCount(taken.getCount() - extracted);
 
         var builder = InventoryInteractionResult.extract()
-                .internalChange(InventoryItemStackTransaction.updated(toExtract, leftover, slot))
-                .externalChange(InventoryItemStackTransaction.updated(ItemStack.EMPTY, taken, slot));
-        return Optional.of(builder.build());
+                .internalChange(ItemStackTransaction.updated(toExtract, leftover, slot))
+                .externalChange(ItemStackTransaction.updated(ItemStack.EMPTY, taken, slot));
+        var result = builder.build();
+        processResult(level, result);
+        return Optional.of(result);
     }
 
     public Optional<InventoryInteractionResult> insertItem(ServerLevel level, ItemStack stack) {
@@ -233,13 +234,15 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
             remaining = insertItem(i, remaining, simulate);
             int addedCount = stack.getCount() - remaining.getCount();
             var inserted = remaining.copyWithCount(addedCount);
-            builder.internalChange(InventoryItemStackTransaction.updated(current, inserted, i));
+            builder.internalChange(ItemStackTransaction.updated(current, inserted, i));
             if (remaining.isEmpty()) {
                 break;
             }
         }
-        builder.externalChange(InventoryItemStackTransaction.updated(stack, remaining, -1));
-        return Optional.of(builder.build());
+        builder.externalChange(ItemStackTransaction.updated(stack, remaining, -1));
+        var result = builder.build();
+        processResult(level, result);
+        return Optional.of(result);
     }
 
     protected void processResult(ServerLevel level, InventoryInteractionResult result) {

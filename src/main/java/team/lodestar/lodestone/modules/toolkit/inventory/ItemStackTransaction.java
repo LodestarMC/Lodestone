@@ -2,26 +2,26 @@ package team.lodestar.lodestone.modules.toolkit.inventory;
 
 import net.minecraft.world.item.*;
 
-public class InventoryItemStackTransaction {
+public class ItemStackTransaction {
 
-    public static final InventoryItemStackTransaction EMPTY = new InventoryItemStackTransaction(ItemStack.EMPTY, ItemStack.EMPTY, -1);
+    public static final ItemStackTransaction EMPTY = new ItemStackTransaction(ItemStack.EMPTY, ItemStack.EMPTY, -1);
 
     private final ItemStack original;
     private final ItemStack updated;
     private final int slot;
 
-    protected InventoryItemStackTransaction(ItemStack original, ItemStack updated, int slot) {
+    protected ItemStackTransaction(ItemStack original, ItemStack updated, int slot) {
         this.original = original;
         this.updated = updated;
         this.slot = slot;
     }
 
-    public static InventoryItemStackTransaction unchanged(ItemStack stack, int slot) {
-        return new InventoryItemStackTransaction(stack, stack, slot);
+    public static ItemStackTransaction unchanged(ItemStack stack, int slot) {
+        return new ItemStackTransaction(stack, stack, slot);
     }
 
-    public static InventoryItemStackTransaction updated(ItemStack original, ItemStack updated, int slot) {
-        return new InventoryItemStackTransaction(original, updated, slot);
+    public static ItemStackTransaction updated(ItemStack original, ItemStack updated, int slot) {
+        return new ItemStackTransaction(original, updated, slot);
     }
 
     public ItemStack getOriginal() {

@@ -5,7 +5,9 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
+import net.neoforged.neoforge.items.SlotItemHandler;
 import team.lodestar.lodestone.modules.toolkit.blockentity.*;
+import team.lodestar.lodestone.modules.toolkit.inventory.handler.LodestoneItemStackBlockHandler;
 
 import javax.annotation.*;
 
@@ -37,11 +39,11 @@ public abstract class LodestoneBlockEntityContainer<T extends LodestoneBlockEnti
                 int index = x + (y + 1) * 9;
                 int xPos = topLeft[0] + x * 18;
                 int yPos = topLeft[1] + y * 18;
-                this.addSlot(new Slot(playerInventory, index, xPos, yPos));
+                addSlot(new Slot(playerInventory, index, xPos, yPos));
             }
         }
         for (int x = 0; x < 9; ++x) {
-            this.addSlot(new Slot(playerInventory, x, topLeft[0] + x * 18, topLeft[1] + 58));
+            addSlot(new Slot(playerInventory, x, topLeft[0] + x * 18, topLeft[1] + 58));
         }
     }
 
@@ -84,5 +86,9 @@ public abstract class LodestoneBlockEntityContainer<T extends LodestoneBlockEnti
         }
         itemHandler.onContentsChanged(index);
         return result;
+    }
+
+    public void addSlot(int index, int x, int y) {
+        addSlot(new SlotItemHandler(getItemStackHandler(), index, x, y));
     }
 }

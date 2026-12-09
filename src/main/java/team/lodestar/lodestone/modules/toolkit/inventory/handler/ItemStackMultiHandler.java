@@ -1,10 +1,11 @@
-package team.lodestar.lodestone.modules.toolkit.inventory;
+package team.lodestar.lodestone.modules.toolkit.inventory.handler;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.items.wrapper.CombinedInvWrapper;
+import team.lodestar.lodestone.modules.toolkit.inventory.InventoryInteractionResult;
 
 import java.util.ArrayList;
 import java.util.Optional;

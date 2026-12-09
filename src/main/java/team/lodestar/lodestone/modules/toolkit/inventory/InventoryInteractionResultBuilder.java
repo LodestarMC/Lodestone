@@ -3,19 +3,19 @@ package team.lodestar.lodestone.modules.toolkit.inventory;
 public class InventoryInteractionResultBuilder {
 
     private final InventoryInteractionResult.InteractionType interactionType;
-    private InventoryItemStackTransaction internalChange;
-    private InventoryItemStackTransaction externalChange;
+    private ItemStackTransaction internalChange;
+    private ItemStackTransaction externalChange;
 
     public InventoryInteractionResultBuilder(InventoryInteractionResult.InteractionType interactionType) {
         this.interactionType = interactionType;
     }
 
-    public InventoryInteractionResultBuilder internalChange(InventoryItemStackTransaction internalChange) {
+    public InventoryInteractionResultBuilder internalChange(ItemStackTransaction internalChange) {
         this.internalChange = internalChange;
         return this;
     }
 
-    public InventoryInteractionResultBuilder externalChange(InventoryItemStackTransaction externalChange) {
+    public InventoryInteractionResultBuilder externalChange(ItemStackTransaction externalChange) {
         this.externalChange = externalChange;
         return this;
     }

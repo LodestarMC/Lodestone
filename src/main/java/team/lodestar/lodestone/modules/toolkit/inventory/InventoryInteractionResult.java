@@ -3,8 +3,8 @@ package team.lodestar.lodestone.modules.toolkit.inventory;
 import net.minecraft.world.item.*;
 
 public record InventoryInteractionResult(
-        InventoryItemStackTransaction internalChanges,
-        InventoryItemStackTransaction externalChanges,
+        ItemStackTransaction internalChanges,
+        ItemStackTransaction externalChanges,
         InventoryInteractionResult.InteractionType interactionType) {
 
     public enum InteractionType {

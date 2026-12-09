@@ -1,7 +1,8 @@
-package team.lodestar.lodestone.modules.toolkit.inventory;
+package team.lodestar.lodestone.modules.toolkit.inventory.handler;
 
 import net.minecraft.world.item.ItemStack;
 import team.lodestar.lodestone.modules.toolkit.blockentity.LodestoneBlockEntity;
+import team.lodestar.lodestone.modules.toolkit.inventory.InventoryInsertCondition;
 
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
@@ -26,17 +27,12 @@ public class LodestoneItemStackBlockHandlerBuilder extends LodestoneItemStackHan
     }
 
     @Override
-    public LodestoneItemStackBlockHandlerBuilder setInputPredicate(Predicate<ItemStack> inputPredicate) {
-        return (LodestoneItemStackBlockHandlerBuilder) super.setInputPredicate(inputPredicate);
-    }
-
-    @Override
-    public LodestoneItemStackBlockHandlerBuilder setInputPredicate(BiPredicate<LodestoneItemStackHandler, ItemStack> inputPredicate) {
-        return (LodestoneItemStackBlockHandlerBuilder) super.setInputPredicate(inputPredicate);
+    public LodestoneItemStackBlockHandlerBuilder setInsertCondition(InventoryInsertCondition insertCondition) {
+        return (LodestoneItemStackBlockHandlerBuilder) super.setInsertCondition(insertCondition);
     }
 
     @Override
     public LodestoneItemStackBlockHandler build() {
-        return new LodestoneItemStackBlockHandler(parent, slotCount, allowedItemSize, inputPredicate, onContentsChanged);
+        return new LodestoneItemStackBlockHandler(parent, slotCount, allowedItemSize, insertCondition, onContentsChanged);
     }
 }
