@@ -11,9 +11,13 @@ public class LodestoneItemStackBlockHandlerBuilder extends LodestoneItemStackHan
 
     protected final LodestoneBlockEntity parent;
 
-    protected LodestoneItemStackBlockHandlerBuilder(LodestoneBlockEntity parent, int slotCount) {
-        super(slotCount);
+    protected LodestoneItemStackBlockHandlerBuilder(LodestoneBlockEntity parent) {
         this.parent = parent;
+    }
+
+    @Override
+    public LodestoneItemStackBlockHandlerBuilder setSlotCount(int slotCount) {
+        return (LodestoneItemStackBlockHandlerBuilder) super.setSlotCount(slotCount);
     }
 
     @Override

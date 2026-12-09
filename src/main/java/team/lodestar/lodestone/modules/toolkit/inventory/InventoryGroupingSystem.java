@@ -1,7 +1,6 @@
 package team.lodestar.lodestone.modules.toolkit.inventory;
 
 import net.minecraft.world.item.ItemStack;
-import team.lodestar.lodestone.modules.toolkit.inventory.handler.LodestoneItemStackHandler;
 
 import java.util.Arrays;
 import java.util.List;
@@ -10,9 +9,19 @@ import java.util.function.Predicate;
 public class InventoryGroupingSystem extends InventoryInsertCondition {
 
     protected final List<InventorySection> sections;
+    protected final int totalSlots;
 
     public InventoryGroupingSystem(InventorySection... sections) {
         this.sections = Arrays.stream(sections).toList();
+        this.totalSlots = Arrays.stream(sections).mapToInt(InventorySection::getSlotCount).sum();
+    }
+
+    public List<InventorySection> getSections() {
+        return sections;
+    }
+
+    public int getTotalSlots() {
+        return totalSlots;
     }
 
     public void processSlots(int sectionIndex, SectionConsumer consumer) {
@@ -34,7 +43,6 @@ public class InventoryGroupingSystem extends InventoryInsertCondition {
         return true;
     }
 
-
     public interface SectionConsumer {
         void processSlot(int slotIndex, int sectionIndex);
     }
@@ -51,6 +59,10 @@ public class InventoryGroupingSystem extends InventoryInsertCondition {
         public InventorySection(int startSlot, int endSlot) {
             this.startSlot = startSlot;
             this.endSlot = endSlot;
+        }
+
+        public int getSlotCount() {
+            return startSlot - endSlot + 1;
         }
 
         public InventorySection outputOnly() {

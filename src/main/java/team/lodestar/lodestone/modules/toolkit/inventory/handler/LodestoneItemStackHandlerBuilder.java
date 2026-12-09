@@ -1,16 +1,18 @@
 package team.lodestar.lodestone.modules.toolkit.inventory.handler;
 
+import team.lodestar.lodestone.modules.toolkit.inventory.InventoryGroupingSystem;
 import team.lodestar.lodestone.modules.toolkit.inventory.InventoryInsertCondition;
 
 public class LodestoneItemStackHandlerBuilder {
 
-    public final int slotCount;
+    public int slotCount = 1;
     public int allowedItemSize = 64;
     public InventoryInsertCondition insertCondition;
     public Runnable onContentsChanged;
 
-    protected LodestoneItemStackHandlerBuilder(int slotCount) {
+    public LodestoneItemStackHandlerBuilder setSlotCount(int slotCount) {
         this.slotCount = slotCount;
+        return this;
     }
 
     public LodestoneItemStackHandlerBuilder limitItemSize(int allowedItemSize) {
@@ -20,6 +22,9 @@ public class LodestoneItemStackHandlerBuilder {
 
     public LodestoneItemStackHandlerBuilder setInsertCondition(InventoryInsertCondition insertCondition) {
         this.insertCondition = insertCondition;
+        if (insertCondition instanceof InventoryGroupingSystem system) {
+            setSlotCount(system.getTotalSlots());
+        }
         return this;
     }
 

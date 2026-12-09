@@ -34,10 +34,11 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
 
     protected ArrayList<ItemStack> nonEmptyItemStacks = new ArrayList<>();
 
+
     private int filledSlots;
 
-    public static LodestoneItemStackHandlerBuilder create(int slotCount) {
-        return new LodestoneItemStackHandlerBuilder(slotCount);
+    public static LodestoneItemStackHandlerBuilder create() {
+        return new LodestoneItemStackHandlerBuilder();
     }
 
     public LodestoneItemStackHandler(int slotCount, int allowedItemSize, InventoryInsertCondition insertCondition, Runnable contentsChangeBehavior) {
