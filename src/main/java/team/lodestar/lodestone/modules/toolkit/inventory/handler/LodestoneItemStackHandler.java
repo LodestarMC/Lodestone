@@ -93,7 +93,7 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
     @Override
     public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
         if (insertCondition != null) {
-            return insertCondition.canInsert(this, stack, slot);
+            return insertCondition.canInsert(stack, slot);
         }
         return super.isItemValid(slot, stack);
     }

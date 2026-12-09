@@ -5,6 +5,7 @@ import team.lodestar.lodestone.modules.toolkit.inventory.handler.LodestoneItemSt
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Predicate;
 
 public class InventoryGroupingSystem extends InventoryInsertCondition {
 
@@ -14,7 +15,7 @@ public class InventoryGroupingSystem extends InventoryInsertCondition {
         this.sections = Arrays.stream(sections).toList();
     }
 
-    public void processSlots(LodestoneItemStackHandler inventory, int sectionIndex, SectionConsumer consumer) {
+    public void processSlots(int sectionIndex, SectionConsumer consumer) {
         var section = sections.get(sectionIndex);
         int start = section.startSlot;
         int end = section.endSlot;
@@ -24,10 +25,10 @@ public class InventoryGroupingSystem extends InventoryInsertCondition {
     }
 
     @Override
-    public boolean canInsert(LodestoneItemStackHandler inventory, ItemStack stack, int slot) {
+    public boolean canInsert(ItemStack stack, int slot) {
         for (InventorySection inventorySection : sections) {
             if (inventorySection.matches(slot)) {
-                return inventorySection.canInsert(inventory, stack);
+                return inventorySection.canInsert(stack);
             }
         }
         return true;
@@ -41,6 +42,8 @@ public class InventoryGroupingSystem extends InventoryInsertCondition {
     public static class InventorySection {
         protected final int startSlot, endSlot;
 
+        protected Predicate<ItemStack> insertCondition = s -> true;
+
         public InventorySection(int slot) {
             this(slot, slot);
         }
@@ -50,8 +53,17 @@ public class InventoryGroupingSystem extends InventoryInsertCondition {
             this.endSlot = endSlot;
         }
 
-        public boolean canInsert(LodestoneItemStackHandler inventory, ItemStack stack) {
-            return false;
+        public InventorySection outputOnly() {
+            return addInsertCondition(s -> false);
+        }
+
+        public InventorySection addInsertCondition(Predicate<ItemStack> insertPredicate) {
+            this.insertCondition = insertPredicate;
+            return this;
+        }
+
+        public boolean canInsert(ItemStack stack) {
+            return insertCondition.test(stack);
         }
 
         public boolean matches(int slot) {
