@@ -113,10 +113,11 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
         nonEmptyItemStacks.clear();
         filledSlots = 0;
         for (ItemStack stack : getStacks()) {
-            if (!stack.isEmpty()) {
-                nonEmptyItemStacks.add(stack);
-                filledSlots++;
+            if (stack.isEmpty()) {
+                continue;
             }
+            nonEmptyItemStacks.add(stack);
+            filledSlots++;
         }
     }
 
