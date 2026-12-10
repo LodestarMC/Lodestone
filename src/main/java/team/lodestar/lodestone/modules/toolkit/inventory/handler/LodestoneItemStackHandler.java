@@ -64,6 +64,10 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
         return groupingSystem;
     }
 
+    public InventoryInsertCondition getInsertCondition() {
+        return insertCondition;
+    }
+
     public NonNullList<ItemStack> getStacks() {
         return stacks;
     }
@@ -100,9 +104,6 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
 
     @Override
     public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
-        if (insertCondition != null && !insertCondition.canInsert(stack)) {
-            return false;
-        }
         if (groupingSystem != null) {
             return groupingSystem.canInsert(stack, slot);
         }
