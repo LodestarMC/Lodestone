@@ -23,7 +23,7 @@ public class LodestoneItemStackHandlerBuilder {
 
     public LodestoneItemStackHandlerBuilder setGroupingSystem(InventoryGroupingSystem groupingSystem) {
         this.groupingSystem = groupingSystem;
-        return this;
+        return setSlotCount(groupingSystem.getTotalSlots());
     }
 
     public LodestoneItemStackHandlerBuilder setInsertCondition(InventoryInsertCondition insertCondition) {
