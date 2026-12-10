@@ -1,10 +1,12 @@
 package team.lodestar.lodestone.modules.toolkit.inventory;
 
 import net.minecraft.world.item.ItemStack;
+import team.lodestar.lodestone.modules.toolkit.inventory.InventorySection.SlotProcessor;
 import team.lodestar.lodestone.modules.toolkit.inventory.handler.LodestoneItemStackHandler;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.IntFunction;
 
 public class InventoryGroupingSystem {
@@ -29,7 +31,7 @@ public class InventoryGroupingSystem {
         return sections.get(sectionIndex).mapSlots(inventory::getStackInSlot);
     }
 
-    public void processSlots(int sectionIndex, SectionConsumer consumer) {
+    public void processSlots(int sectionIndex, Consumer<SlotProcessor> consumer) {
         var section = sections.get(sectionIndex);
         section.processSlots(consumer);
     }
@@ -46,9 +48,5 @@ public class InventoryGroupingSystem {
             }
         }
         return true;
-    }
-
-    public interface SectionConsumer {
-        void processSlot(int slotIndex, int sectionIndex);
     }
 }

@@ -5,6 +5,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.IntFunction;
 
 public class InventorySection {
@@ -42,17 +43,31 @@ public class InventorySection {
         return slot >= startSlot && slot <= endSlot;
     }
 
-    public void processSlots(InventoryGroupingSystem.SectionConsumer consumer) {
+    public void processSlots(Consumer<SlotProcessor> consumer) {
+        SlotProcessor processor = new SlotProcessor();
         for (int i = startSlot; i <= endSlot; i++) {
-            consumer.processSlot(i, i - startSlot);
+            processor.slotIndex = i;
+            processor.sectionIndex = i - startSlot;
+            consumer.accept(processor);
         }
     }
 
     public <T> List<T> mapSlots(IntFunction<T> mapping) {
         var result = new ArrayList<T>();
-        for (int i = startSlot; i <= endSlot; i++) {
-            result.add(mapping.apply(i));
-        }
+        processSlots(p -> result.add(mapping.apply(p.slotIndex)));
         return ImmutableList.copyOf(result);
+    }
+
+    public static class SlotProcessor {
+
+        private int slotIndex, sectionIndex;
+
+        public int getSlotIndex() {
+            return slotIndex;
+        }
+
+        public int getSectionIndex() {
+            return sectionIndex;
+        }
     }
 }
