@@ -69,5 +69,9 @@ public class InventorySection {
         public int getSectionIndex() {
             return sectionIndex;
         }
+
+        public void addSlot(LodestoneBlockEntityContainer<?> container, int x, int y) {
+            container.addSlot(slotIndex, x, y);
+        }
     }
 }
