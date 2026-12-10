@@ -100,7 +100,7 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
 
     @Override
     public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
-        if (!insertCondition.canInsert(stack)) {
+        if (insertCondition != null && !insertCondition.canInsert(stack)) {
             return false;
         }
         if (groupingSystem != null) {
