@@ -27,18 +27,20 @@ public class InventoryGroupingSystem {
         return totalSlots;
     }
 
+    public InventorySection getSection(int sectionIndex) {
+        return sections.get(sectionIndex);
+    }
+
     public List<ItemStack> getItemsInSection(LodestoneItemStackHandler inventory, int sectionIndex) {
-        return sections.get(sectionIndex).mapSlots(inventory::getStackInSlot);
+        return getSection(sectionIndex).mapSlots(inventory::getStackInSlot);
     }
 
     public void processSlots(int sectionIndex, Consumer<SlotProcessor> consumer) {
-        var section = sections.get(sectionIndex);
-        section.processSlots(consumer);
+        getSection(sectionIndex).processSlots(consumer);
     }
 
     public <T> List<T> mapSlots(int sectionIndex, IntFunction<T> mapping) {
-        var section = sections.get(sectionIndex);
-        return section.mapSlots(mapping);
+        return getSection(sectionIndex).mapSlots(mapping);
     }
 
     public boolean canInsert(ItemStack stack, int slot) {
