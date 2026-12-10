@@ -31,7 +31,7 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
 
     protected final int slotCount;
     protected final int allowedItemSize;
-    protected final @Nullable InventoryGroupingSystem groupingSystem;
+    protected final InventoryGroupingSystem groupingSystem;
     protected final InventoryInsertCondition insertCondition;
     protected final Runnable contentsChangeBehavior;
 
@@ -43,7 +43,7 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
         return new LodestoneItemStackHandlerBuilder();
     }
 
-    public LodestoneItemStackHandler(int slotCount, int allowedItemSize, @Nullable InventoryGroupingSystem groupingSystem, InventoryInsertCondition insertCondition, Runnable contentsChangeBehavior) {
+    public LodestoneItemStackHandler(int slotCount, int allowedItemSize, InventoryGroupingSystem groupingSystem, InventoryInsertCondition insertCondition, Runnable contentsChangeBehavior) {
         super(slotCount);
         this.slotCount = slotCount;
         this.allowedItemSize = allowedItemSize;
@@ -60,7 +60,7 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
         return allowedItemSize;
     }
 
-    public @Nullable InventoryGroupingSystem getGroupingSystem() {
+    public InventoryGroupingSystem getGroupingSystem() {
         return groupingSystem;
     }
 
