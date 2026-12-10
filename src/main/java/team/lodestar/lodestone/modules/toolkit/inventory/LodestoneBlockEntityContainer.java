@@ -93,7 +93,11 @@ public abstract class LodestoneBlockEntityContainer<T extends LodestoneBlockEnti
         addSlot(new SlotItemHandler(stackHandler, index, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                return super.mayPlace(stack) && stackHandler.getInsertCondition().canInsert(stack);
+                var insertCondition = stackHandler.getInsertCondition();
+                if (insertCondition != null) {
+                    return insertCondition.canInsert(stack);
+                }
+                return super.mayPlace(stack);
             }
         });
     }
