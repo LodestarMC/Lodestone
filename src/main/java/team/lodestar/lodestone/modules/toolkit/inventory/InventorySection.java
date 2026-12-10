@@ -2,6 +2,7 @@ package team.lodestar.lodestone.modules.toolkit.inventory;
 
 import com.google.common.collect.ImmutableList;
 import net.minecraft.world.item.ItemStack;
+import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +48,7 @@ public class InventorySection {
         SlotProcessor processor = new SlotProcessor();
         for (int i = startSlot; i <= endSlot; i++) {
             processor.slotIndex = i;
-            processor.sectionIndex = i - startSlot;
+            processor.relativeIndex = i - startSlot;
             consumer.accept(processor);
         }
     }
@@ -58,16 +59,20 @@ public class InventorySection {
         return ImmutableList.copyOf(result);
     }
 
+    public int[] getSlotArray() {
+        return ArrayUtils.toPrimitive(mapSlots(s -> s).toArray(Integer[]::new));
+    }
+
     public static class SlotProcessor {
 
-        private int slotIndex, sectionIndex;
+        private int slotIndex, relativeIndex;
 
         public int getSlotIndex() {
             return slotIndex;
         }
 
-        public int getSectionIndex() {
-            return sectionIndex;
+        public int getRelativeIndex() {
+            return relativeIndex;
         }
 
         public void addSlot(LodestoneBlockEntityContainer<?> container, int x, int y) {
