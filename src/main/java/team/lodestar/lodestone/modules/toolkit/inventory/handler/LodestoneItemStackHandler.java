@@ -13,11 +13,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
+import team.lodestar.lodestone.modules.toolkit.inventory.InventoryGroupingSystem;
 import team.lodestar.lodestone.modules.toolkit.inventory.InventoryInsertCondition;
 import team.lodestar.lodestone.modules.toolkit.inventory.InventoryInteractionResult;
 import team.lodestar.lodestone.modules.toolkit.inventory.ItemStackTransaction;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Optional;
 import java.util.function.*;
@@ -29,11 +31,11 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
 
     protected final int slotCount;
     protected final int allowedItemSize;
+    protected final @Nullable InventoryGroupingSystem groupingSystem;
     protected final InventoryInsertCondition insertCondition;
     protected final Runnable contentsChangeBehavior;
 
     protected ArrayList<ItemStack> nonEmptyItemStacks = new ArrayList<>();
-
 
     private int filledSlots;
 
@@ -41,10 +43,11 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
         return new LodestoneItemStackHandlerBuilder();
     }
 
-    public LodestoneItemStackHandler(int slotCount, int allowedItemSize, InventoryInsertCondition insertCondition, Runnable contentsChangeBehavior) {
+    public LodestoneItemStackHandler(int slotCount, int allowedItemSize, @Nullable InventoryGroupingSystem groupingSystem, InventoryInsertCondition insertCondition, Runnable contentsChangeBehavior) {
         super(slotCount);
         this.slotCount = slotCount;
         this.allowedItemSize = allowedItemSize;
+        this.groupingSystem = groupingSystem;
         this.insertCondition = insertCondition;
         this.contentsChangeBehavior = contentsChangeBehavior;
     }
@@ -57,6 +60,10 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
         return allowedItemSize;
     }
 
+    public @Nullable InventoryGroupingSystem getGroupingSystem() {
+        return groupingSystem;
+    }
+
     public NonNullList<ItemStack> getStacks() {
         return stacks;
     }
@@ -65,12 +72,12 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
         return nonEmptyItemStacks;
     }
 
-    public int getFilledSlotCount() {
-        return filledSlots;
-    }
-
     public boolean isEmpty() {
         return nonEmptyItemStacks.isEmpty();
+    }
+
+    public int getFilledSlotCount() {
+        return filledSlots;
     }
 
     @Override
@@ -93,10 +100,13 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
 
     @Override
     public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
-        if (insertCondition != null) {
-            return insertCondition.canInsert(stack, slot);
+        if (!insertCondition.canInsert(stack)) {
+            return false;
         }
-        return super.isItemValid(slot, stack);
+        if (groupingSystem != null) {
+            return groupingSystem.canInsert(stack, slot);
+        }
+        return true;
     }
 
     public void updateCaches() {

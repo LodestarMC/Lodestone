@@ -2,7 +2,10 @@ package team.lodestar.lodestone.modules.toolkit.inventory;
 
 import net.minecraft.world.item.ItemStack;
 
-public abstract class InventoryInsertCondition {
+public interface InventoryInsertCondition {
 
-    public abstract boolean canInsert(ItemStack stack, int slot);
+    InventoryInsertCondition TRUE = stack -> true;
+    InventoryInsertCondition FALSE = stack -> false;
+
+    boolean canInsert(ItemStack stack);
 }

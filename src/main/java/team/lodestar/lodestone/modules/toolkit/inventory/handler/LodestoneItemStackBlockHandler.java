@@ -2,6 +2,7 @@ package team.lodestar.lodestone.modules.toolkit.inventory.handler;
 
 import net.minecraft.world.item.ItemStack;
 import team.lodestar.lodestone.modules.toolkit.blockentity.LodestoneBlockEntity;
+import team.lodestar.lodestone.modules.toolkit.inventory.InventoryGroupingSystem;
 import team.lodestar.lodestone.modules.toolkit.inventory.InventoryInsertCondition;
 import team.lodestar.lodestone.modules.toolkit.inventory.ItemStackHandlerItemDisplayData;
 
@@ -13,8 +14,8 @@ public class LodestoneItemStackBlockHandler extends LodestoneItemStackHandler {
     protected final LodestoneBlockEntity parent;
     protected ItemStackHandlerItemDisplayData displayData;
 
-    public LodestoneItemStackBlockHandler(LodestoneBlockEntity parent, int slotCount, int allowedItemSize, InventoryInsertCondition insertCondition, Runnable contentsChangeBehavior) {
-        super(slotCount, allowedItemSize, insertCondition, contentsChangeBehavior);
+    public LodestoneItemStackBlockHandler(LodestoneBlockEntity parent, int slotCount, int allowedItemSize, InventoryGroupingSystem groupingSystem, InventoryInsertCondition insertCondition, Runnable contentsChangeBehavior) {
+        super(slotCount, allowedItemSize, groupingSystem, insertCondition, contentsChangeBehavior);
         this.parent = parent;
     }
 

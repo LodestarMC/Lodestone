@@ -7,6 +7,7 @@ public class LodestoneItemStackHandlerBuilder {
 
     public int slotCount = 1;
     public int allowedItemSize = 64;
+    public InventoryGroupingSystem groupingSystem;
     public InventoryInsertCondition insertCondition;
     public Runnable onContentsChanged;
 
@@ -22,9 +23,6 @@ public class LodestoneItemStackHandlerBuilder {
 
     public LodestoneItemStackHandlerBuilder setInsertCondition(InventoryInsertCondition insertCondition) {
         this.insertCondition = insertCondition;
-        if (insertCondition instanceof InventoryGroupingSystem system) {
-            setSlotCount(system.getTotalSlots());
-        }
         return this;
     }
 
@@ -34,6 +32,6 @@ public class LodestoneItemStackHandlerBuilder {
     }
 
     public LodestoneItemStackHandler build() {
-        return new LodestoneItemStackHandler(slotCount, allowedItemSize, insertCondition, onContentsChanged);
+        return new LodestoneItemStackHandler(slotCount, allowedItemSize, groupingSystem, insertCondition, onContentsChanged);
     }
 }
