@@ -21,6 +21,11 @@ public class LodestoneItemStackHandlerBuilder {
         return this;
     }
 
+    public LodestoneItemStackHandlerBuilder setGroupingSystem(InventoryGroupingSystem groupingSystem) {
+        this.groupingSystem = groupingSystem;
+        return this;
+    }
+
     public LodestoneItemStackHandlerBuilder setInsertCondition(InventoryInsertCondition insertCondition) {
         this.insertCondition = insertCondition;
         return this;
