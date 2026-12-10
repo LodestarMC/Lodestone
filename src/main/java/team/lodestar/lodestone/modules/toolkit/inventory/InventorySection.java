@@ -24,7 +24,7 @@ public class InventorySection {
     }
 
     public int getSlotCount() {
-        return startSlot - endSlot + 1;
+        return endSlot - startSlot + 1;
     }
 
     public InventorySection outputOnly() {
