@@ -51,4 +51,13 @@ public class InventoryGroupingSystem {
         }
         return true;
     }
+
+    public boolean canPlayerInsert(int slot) {
+        for (InventorySection inventorySection : sections) {
+            if (inventorySection.matches(slot)) {
+                return inventorySection.accessibleByPlayer;
+            }
+        }
+        return true;
+    }
 }

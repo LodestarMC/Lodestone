@@ -102,6 +102,24 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
         return allowedItemSize;
     }
 
+    @Override
+    public boolean isItemValid(int slot, @Nonnull ItemStack stack) {
+        if (insertCondition != null && !insertCondition.canInsert(stack)) {
+            return false;
+        }
+        if (groupingSystem != null) {
+            return groupingSystem.canInsert(stack, slot);
+        }
+        return true;
+    }
+
+    public boolean canPlayerInsert(int slot) {
+        if (groupingSystem != null) {
+            return groupingSystem.canPlayerInsert(slot);
+        }
+        return true;
+    }
+
     public void updateCaches() {
         nonEmptyItemStacks.clear();
         filledSlots = 0;

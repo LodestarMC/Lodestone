@@ -13,6 +13,7 @@ public class InventorySection {
     protected final int startSlot, endSlot;
 
     protected InventoryInsertCondition insertCondition = InventoryInsertCondition.TRUE;
+    protected boolean accessibleByPlayer = true;
 
     public InventorySection(int slot) {
         this(slot, slot);
@@ -27,17 +28,18 @@ public class InventorySection {
         return endSlot - startSlot + 1;
     }
 
-    public InventorySection outputOnly() {
-        return addInsertCondition(InventoryInsertCondition.FALSE);
-    }
-
     public InventorySection addInsertCondition(InventoryInsertCondition insertCondition) {
         this.insertCondition = insertCondition;
         return this;
     }
 
+    public InventorySection disablePlayerAccess() {
+        this.accessibleByPlayer = false;
+        return this;
+    }
+
     public boolean canInsert(ItemStack stack) {
-        return insertCondition.canInsert(stack);
+        return insertCondition == null || insertCondition.canInsert(stack);
     }
 
     public boolean matches(int slot) {

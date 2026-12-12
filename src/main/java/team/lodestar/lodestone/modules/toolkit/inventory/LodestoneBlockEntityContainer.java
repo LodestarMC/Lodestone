@@ -5,6 +5,7 @@ import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
+import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import team.lodestar.lodestone.modules.toolkit.blockentity.*;
 import team.lodestar.lodestone.modules.toolkit.inventory.handler.LodestoneItemStackBlockHandler;
@@ -89,13 +90,18 @@ public abstract class LodestoneBlockEntityContainer<T extends LodestoneBlockEnti
     }
 
     public void addSlot(int index, int x, int y) {
-        var stackHandler = getItemStackHandler();
-        addSlot(new SlotItemHandler(stackHandler, index, x, y) {
+        addSlot(new SlotItemHandler(getItemStackHandler(), index, x, y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
-                var insertCondition = stackHandler.getInsertCondition();
+                if (!(getItemHandler() instanceof LodestoneItemStackBlockHandler stackHandler)) {
+                    return true;
+                }
+                var insertCondition = stackHandler.getParent();
                 if (insertCondition != null) {
-                    return insertCondition.canInsert(stack);
+                    int index = getSlotIndex();
+                    if (!stackHandler.canPlayerInsert(index)) {
+                        return false;
+                    }
                 }
                 return super.mayPlace(stack);
             }
