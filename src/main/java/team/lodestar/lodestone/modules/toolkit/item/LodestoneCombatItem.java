@@ -20,7 +20,6 @@ import static net.neoforged.neoforge.common.ItemAbilities.SWORD_DIG;
  * A copy of a sword, without actually being a sword.
  * Minecraft has some hardcoded instanceof SwordItem checks, which we use this to avoid.
  */
-
 public class LodestoneCombatItem extends TieredItem {
 
     public LodestoneCombatItem(Tier tier, float attackDamage, float attackSpeed, LodestoneItemProperties properties) {

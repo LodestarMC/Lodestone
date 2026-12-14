@@ -1,7 +1,9 @@
 package team.lodestar.lodestone.modules.toolkit.blockentity;
 
+import com.mojang.serialization.Codec;
 import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.*;
 import net.minecraft.sounds.*;
@@ -15,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
@@ -25,7 +26,6 @@ import team.lodestar.lodestone.modules.toolkit.blockentity.LodestoneBlockEntityT
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Consumer;
 
 /**
  * A simple block entity with various methods normally found inside of Block delegated here from {@link LodestoneEntityBlock}
@@ -125,5 +125,15 @@ public class LodestoneBlockEntity extends BlockEntity {
     @SuppressWarnings("DataFlowIssue")
     public void notifyObservers() {
         getBlockState().updateNeighbourShapes(level, worldPosition, 2);
+    }
+
+    public <T> void save(CompoundTag tag, Codec<T> codec, String name, @Nullable T value) {
+        if (value != null) {
+            codec.encodeStart(NbtOps.INSTANCE, value).result().ifPresent(nbt -> tag.put(name, nbt));
+        }
+    }
+
+    public <T> T load(CompoundTag tag, Codec<T> codec, String name) {
+        return codec.parse(NbtOps.INSTANCE, tag.get(name)).result().orElse(null);
     }
 }

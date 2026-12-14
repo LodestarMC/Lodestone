@@ -5,6 +5,7 @@ import net.minecraft.sounds.*;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.*;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.registries.*;
 import team.lodestar.lodestone.modules.core.easing.*;
@@ -72,6 +73,10 @@ public class SoundPlayer {
 
     public SoundPlayer play(Entity entity, SoundSource source) {
         return play(entity.level(), entity.position().add(0, entity.getBbHeight(), 0), source);
+    }
+
+    public SoundPlayer play(BlockEntity blockEntity, SoundSource source) {
+        return play(blockEntity.getLevel(), blockEntity.getBlockPos(), source);
     }
 
     public SoundPlayer play(Level level, BlockPos position, SoundSource source) {
