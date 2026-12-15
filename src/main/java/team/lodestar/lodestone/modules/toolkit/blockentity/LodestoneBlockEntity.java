@@ -13,9 +13,11 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.HitResult;
@@ -113,18 +115,25 @@ public class LodestoneBlockEntity extends BlockEntity {
         playSound(soundEvent, volume, 1);
     }
 
-    @SuppressWarnings({"DataFlowIssue", "unused"})
     public void playSound(SoundEvent soundEvent, float volume, float pitch) {
-        level.playSound(null, worldPosition, soundEvent, SoundSource.BLOCKS, 1, 1f);
+        level.playSound(null, worldPosition, soundEvent, SoundSource.BLOCKS, volume, pitch);
     }
 
     public void setDirty() {
         BlockStateHelper.updateState(level, worldPosition);
     }
 
-    @SuppressWarnings("DataFlowIssue")
     public void notifyObservers() {
+        assert level != null;
         getBlockState().updateNeighbourShapes(level, worldPosition, 2);
+    }
+
+    public Block getBlock() {
+        return getBlockState().getBlock();
+    }
+    public ContainerLevelAccess createContainerAccess() {
+        assert level != null;
+        return ContainerLevelAccess.create(level, getBlockPos());
     }
 
     public <T> void save(CompoundTag tag, Codec<T> codec, String name, @Nullable T value) {

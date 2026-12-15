@@ -125,6 +125,10 @@ public abstract class AbstractVFXBuilder {
         return this;
     }
 
+    public AbstractVFXBuilder defaultUV() {
+        return setUV(0, 0, 1, 1);
+    }
+
     public AbstractVFXBuilder setNormal(Vector3f normal) {
         this.normal = normal;
         return this;
