@@ -9,7 +9,6 @@ public class LodestoneAttributeBuilder {
     public final double minValue;
     public final double maxValue;
 
-    public ResourceLocation baseId;
     public boolean forcePercentage;
 
     public boolean syncable;
@@ -24,14 +23,6 @@ public class LodestoneAttributeBuilder {
         this.defaultValue = defaultValue;
         this.minValue = minValue;
         this.maxValue = maxValue;
-    }
-
-    public LodestoneAttributeBuilder setAsBaseAttribute() {
-        return setAsBaseAttribute(ResourceLocation.withDefaultNamespace("base_" + id.getPath()));
-    }
-    public LodestoneAttributeBuilder setAsBaseAttribute(ResourceLocation baseId) {
-        this.baseId = baseId;
-        return this;
     }
 
     public LodestoneAttributeBuilder forcePercentageDisplay() {
@@ -51,8 +42,8 @@ public class LodestoneAttributeBuilder {
 
     public Attribute build() {
         if (minValue < maxValue) {
-            return new LodestoneRangedAttribute(id, baseId, defaultValue, minValue, maxValue, forcePercentage).setSyncable(syncable).setSentiment(sentiment);
+            return new LodestoneRangedAttribute(id, defaultValue, minValue, maxValue, forcePercentage).setSyncable(syncable).setSentiment(sentiment);
         }
-        return new LodestoneAttribute(id, baseId, defaultValue, forcePercentage).setSyncable(syncable).setSentiment(sentiment);
+        return new LodestoneAttribute(id, defaultValue, forcePercentage).setSyncable(syncable).setSentiment(sentiment);
     }
 }

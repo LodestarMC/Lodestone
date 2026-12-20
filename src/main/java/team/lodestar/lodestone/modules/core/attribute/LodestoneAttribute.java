@@ -8,23 +8,14 @@ import org.jetbrains.annotations.*;
 
 public class LodestoneAttribute extends Attribute {
 
-    private final ResourceLocation baseId;
-
     private final boolean forcePercentage;
 
     public static LodestoneAttributeBuilder create(ResourceLocation id, double defaultValue) {
         return new LodestoneAttributeBuilder(id, defaultValue);
     }
-    protected LodestoneAttribute(ResourceLocation id, ResourceLocation baseId, double defaultValue, boolean forcePercentage) {
+    protected LodestoneAttribute(ResourceLocation id, double defaultValue, boolean forcePercentage) {
         super("attribute.name." + id.getNamespace() + "." + id.getPath(), defaultValue);
-        this.baseId = baseId;
         this.forcePercentage = forcePercentage;
-    }
-
-    @Override
-    @Nullable
-    public ResourceLocation getBaseId() {
-        return baseId;
     }
 
     @Override

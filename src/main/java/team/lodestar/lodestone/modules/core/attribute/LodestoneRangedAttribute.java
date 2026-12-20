@@ -10,23 +10,14 @@ import javax.annotation.*;
 
 public class LodestoneRangedAttribute extends RangedAttribute {
 
-    private final ResourceLocation baseId;
-
     private final boolean forcePercentage;
 
     public static LodestoneAttributeBuilder create(ResourceLocation id, double defaultValue, double min, double max) {
         return new LodestoneAttributeBuilder(id, defaultValue, min, max);
     }
-    protected LodestoneRangedAttribute(ResourceLocation id, ResourceLocation baseId, double defaultValue, double min, double max, boolean forcePercentage) {
+    protected LodestoneRangedAttribute(ResourceLocation id, double defaultValue, double min, double max, boolean forcePercentage) {
         super("attribute.name." + id.getNamespace() + "." + id.getPath(), defaultValue, min, max);
-        this.baseId = baseId;
         this.forcePercentage = forcePercentage;
-    }
-
-    @Override
-    @Nullable
-    public ResourceLocation getBaseId() {
-        return baseId;
     }
 
     @Override

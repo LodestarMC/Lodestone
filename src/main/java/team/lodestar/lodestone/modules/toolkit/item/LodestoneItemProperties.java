@@ -1,10 +1,8 @@
 package team.lodestar.lodestone.modules.toolkit.item;
 
-import net.minecraft.core.*;
 import net.minecraft.core.component.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.*;
-import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.flag.*;
 import net.minecraft.world.food.*;
 import net.minecraft.world.item.*;
@@ -14,7 +12,9 @@ import net.neoforged.neoforge.registries.*;
 import team.lodestar.lodestone.modules.toolkit.creative_tab.CategorizedCreativeTab;
 
 import java.util.*;
+import java.util.function.Consumer;
 
+@SuppressWarnings("NullableProblems")
 public class LodestoneItemProperties extends Item.Properties {
     public static final Map<ResourceKey<CreativeModeTab>, List<ResourceLocation>> TAB_SORTING = new HashMap<>();
 
@@ -32,38 +32,29 @@ public class LodestoneItemProperties extends Item.Properties {
         this.tab = null;
     }
 
-    public static Item.Properties mergeAttributes(Item.Properties properties, ItemAttributeModifiers attributes) {
-        DataComponentMap.Builder components = properties.components;
-        if (components != null && components.build().has(DataComponents.ATTRIBUTE_MODIFIERS)) {
-            ItemAttributeModifiers existing = components.build().get(DataComponents.ATTRIBUTE_MODIFIERS);
-            var builder = ItemAttributeModifiers.builder();
-            if (existing != null) {
-                for (ItemAttributeModifiers.Entry entry : existing.modifiers()) {
-                    builder.add(entry.attribute(), entry.modifier(), entry.slot());
-                }
-            }
-            for (ItemAttributeModifiers.Entry entry : attributes.modifiers()) {
-                builder.add(entry.attribute(), entry.modifier(), entry.slot());
-            }
-            return properties.attributes(builder.build());
-        }
-        return properties.attributes(attributes);
-    }
+    public LodestoneItemProperties attributes(Consumer<LodestoneItemAttributeBuilder> consumer) {
+        var builder = LodestoneItemAttributeBuilder.create();
+        builder.act(consumer);
 
-    @SuppressWarnings("DataFlowIssue")
-    public LodestoneItemProperties mergeAttributes(ItemAttributeModifiers attributes) {
-        if (components != null && components.build().has(DataComponents.ATTRIBUTE_MODIFIERS)) {
-            ItemAttributeModifiers existing = components.build().get(DataComponents.ATTRIBUTE_MODIFIERS);
-            var builder = ItemAttributeModifiers.builder();
-            for (ItemAttributeModifiers.Entry entry : existing.modifiers()) {
-                builder.add(entry.attribute(), entry.modifier(), entry.slot());
-            }
-            for (ItemAttributeModifiers.Entry entry : attributes.modifiers()) {
-                builder.add(entry.attribute().getDelegate(), entry.modifier(), entry.slot());
-            }
+        if (components == null || !components.map.containsKey(DataComponents.ATTRIBUTE_MODIFIERS)) {
             return attributes(builder.build());
         }
-        return attributes(attributes);
+        var object = (ItemAttributeModifiers) components.map.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        builder.carryOverOriginal(object);
+        return attributes(builder.build());
+    }
+
+    public static Item.Properties mergeAttributes(Item.Properties properties, Consumer<LodestoneItemAttributeBuilder> consumer) {
+        var components = properties.components;
+        var builder = LodestoneItemAttributeBuilder.create();
+        builder.act(consumer);
+
+        if (components == null || !components.map.containsKey(DataComponents.ATTRIBUTE_MODIFIERS)) {
+            return properties.attributes(builder.build());
+        }
+        var object = (ItemAttributeModifiers) components.map.get(DataComponents.ATTRIBUTE_MODIFIERS);
+        builder.carryOverOriginal(object);
+        return properties.attributes(builder.build());
     }
 
     @Override

@@ -2,19 +2,16 @@ package team.lodestar.lodestone.modules.toolkit.item;
 
 import net.minecraft.core.*;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TieredItem;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 import static net.neoforged.neoforge.common.ItemAbilities.SWORD_DIG;
+import static team.lodestar.lodestone.modules.toolkit.attribute.BaseItemAttributeRegistry.*;
 
 /**
  * A copy of a sword, without actually being a sword.
@@ -22,12 +19,12 @@ import static net.neoforged.neoforge.common.ItemAbilities.SWORD_DIG;
  */
 public class LodestoneCombatItem extends TieredItem {
 
-    public LodestoneCombatItem(Tier tier, float attackDamage, float attackSpeed, LodestoneItemProperties properties) {
-        super(tier, properties.mergeAttributes(
-                ItemAttributeModifiers.builder()
-                        .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, tier.getAttackDamageBonus() + attackDamage - 1, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                        .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, attackSpeed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                        .build()));
+    public LodestoneCombatItem(Tier tier, LodestoneItemProperties properties, float attackDamage, float attackSpeed) {
+        this(tier, properties.attributes(b -> b.setValue(ATTACK_DAMAGE, attackDamage).setValue(ATTACK_SPEED, attackSpeed)));
+    }
+
+    public LodestoneCombatItem(Tier tier, LodestoneItemProperties properties) {
+        super(tier, properties);
     }
 
 

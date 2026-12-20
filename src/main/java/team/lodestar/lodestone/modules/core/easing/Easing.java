@@ -43,12 +43,18 @@ public abstract class Easing {
                 : 1 - pow(2 * (1 - delta), exponent) / 2;
     }
 
-    public double lerp(double delta, double min, double max) {
+
+    public int lerp(double delta, int min, int max) {
         var pct = ease(delta);
-        return Mth.lerp(pct, min, max);
+        return min + Mth.floor(delta * (float)(max - min));
     }
 
-    public float lerp(float delta, float min, float max) {
+    public float lerp(double delta, float min, float max) {
+        var pct = ease(delta);
+        return (float) Mth.lerp(pct, min, max);
+    }
+
+    public double lerp(double delta, double min, double max) {
         var pct = ease(delta);
         return Mth.lerp(pct, min, max);
     }

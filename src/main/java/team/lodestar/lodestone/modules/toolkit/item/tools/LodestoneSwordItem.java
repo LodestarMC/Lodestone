@@ -1,20 +1,18 @@
 package team.lodestar.lodestone.modules.toolkit.item.tools;
 
-import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.Tier;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
 import team.lodestar.lodestone.modules.toolkit.item.*;
+
+import static team.lodestar.lodestone.modules.toolkit.attribute.BaseItemAttributeRegistry.ATTACK_DAMAGE;
+import static team.lodestar.lodestone.modules.toolkit.attribute.BaseItemAttributeRegistry.ATTACK_SPEED;
 
 public class LodestoneSwordItem extends SwordItem {
 
-    public LodestoneSwordItem(Tier tier, float attackDamage, float attackSpeed, LodestoneItemProperties properties) {
-        super(tier, properties.mergeAttributes(
-                ItemAttributeModifiers.builder()
-                        .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, tier.getAttackDamageBonus() + attackDamage - 1, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                        .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, attackSpeed - 4f, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                        .build()));
+    public LodestoneSwordItem(Tier tier, LodestoneItemProperties properties, float attackDamage, float attackSpeed) {
+        this(tier, properties.attributes(b -> b.setValue(ATTACK_DAMAGE, attackDamage).setValue(ATTACK_SPEED, attackSpeed)));
+    }
+    public LodestoneSwordItem(Tier tier, LodestoneItemProperties properties) {
+        super(tier, properties);
     }
 }

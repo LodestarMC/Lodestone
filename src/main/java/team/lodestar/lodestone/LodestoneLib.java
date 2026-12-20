@@ -7,6 +7,7 @@ import net.neoforged.fml.*;
 import net.neoforged.fml.common.*;
 import org.apache.logging.log4j.*;
 import team.lodestar.lodestone.compability.*;
+import team.lodestar.lodestone.modules.toolkit.attribute.BaseItemAttributeRegistry;
 import team.lodestar.lodestone.registry.common.*;
 import team.lodestar.lodestone.registry.common.particle.*;
 
@@ -26,6 +27,7 @@ public class LodestoneLib {
         LodestoneEnchantmentComponents.ENCHANTMENT_COMPONENTS.register(modEventBus);
         LodestoneCommandArgumentTypes.register(modEventBus);
 
+        BaseItemAttributeRegistry.init();
         CuriosCompat.init();
     }
 
