@@ -144,20 +144,22 @@ public class TrailVFXBody extends VFXBody {
             float positiveY = spineY[i] + perpY[i];
             float positiveZ = spineZ[i] + perpZ[i];
 
-            position.set(negativeX, negativeY, negativeZ);
-            uv.setUV(0, delta);
-            placeVertex();
+            if (i > 0) {
+                position.set(positiveX, positiveY, positiveZ);
+                uv.setUV(1, delta);
+                placeVertex();
 
-            position.set(positiveX, positiveY, positiveZ);
-            uv.setU(1);
-            placeVertex();
-
-            if (i == lastSpine) {
-                color.setAlpha(0);
-                //Invisible Padding Data
                 position.set(negativeX, negativeY, negativeZ);
+                uv.setU(0);
+                placeVertex();
+            }
+
+            if (i < lastSpine) {
+                position.set(negativeX, negativeY, negativeZ);
+                uv.setUV(0, delta);
                 placeVertex();
                 position.set(positiveX, positiveY, positiveZ);
+                uv.setU(1);
                 placeVertex();
             }
         }
