@@ -1,23 +1,29 @@
 package team.lodestar.lodestone.modules.core.easing;
 
-public class EasingStep<T> {
-    protected final T from, to;
+import static team.lodestar.lodestone.modules.core.easing.EasingSequence.*;
+
+public class EasingStep {
+    protected final double start, goal;
     protected final Easing easing;
     protected final double duration;
 
-    public EasingStep(T from, T to, Easing easing, double duration) {
-        this.from = from;
-        this.to = to;
+    public EasingStep(double start, double goal, Easing easing, double duration) {
+        this.start = start;
+        this.goal = goal;
         this.easing = easing;
         this.duration = duration;
     }
 
-    public T getFrom() {
-        return from;
+    public double lerp(double delta) {
+        return easing.lerp(delta, start, goal);
     }
 
-    public T getTo() {
-        return to;
+    public double getStart() {
+        return start;
+    }
+
+    public double getGoal() {
+        return goal;
     }
 
     public Easing getEasing() {
@@ -28,31 +34,59 @@ public class EasingStep<T> {
         return duration;
     }
 
-    public static <T> EasingStepBuilder<T> create(T from, T to) {
-        return new EasingStepBuilder<>(from, to);
+    public static EasingStepBuilder create() {
+        return create(null);
     }
 
-    public static class EasingStepBuilder<T> {
+    public static EasingStepBuilder create(EasingSequenceBuilder parent) {
+        return new EasingStepBuilder(parent);
+    }
 
-        protected final T from, to;
+
+    public static class EasingStepBuilder {
+
+        protected final EasingSequenceBuilder parent;
+
+        protected double start, goal = 1;
         protected Easing easing = Easing.LINEAR;
         protected double duration = 1;
 
-        public EasingStepBuilder(T from, T to) {
-            this.from = from;
-            this.to = to;
+        public EasingStepBuilder(EasingSequenceBuilder parent) {
+            this.parent = parent;
         }
 
-        public void setEasing(Easing easing) {
+        public EasingStepBuilder setStart(double start) {
+            this.start = start;
+            return this;
+        }
+
+        public EasingStepBuilder setGoal(double goal) {
+            this.goal = goal;
+            return this;
+        }
+
+        public EasingStepBuilder setEasing(Easing easing) {
             this.easing = easing;
+            return this;
         }
 
-        public void setDuration(double duration) {
+        public EasingStepBuilder setDuration(double duration) {
             this.duration = duration;
+            return this;
         }
 
-        public EasingStep<T> build() {
-            return new EasingStep<>(from, to, easing, duration);
+        public EasingStep build() {
+            return new EasingStep(start, goal, easing, duration);
+        }
+
+        public EasingStepBuilder then(double nextValue) {
+            assert parent != null;
+            return parent.then(nextValue);
+        }
+
+        public EasingSequence buildSequence() {
+            assert parent != null;
+            return parent.build();
         }
     }
 }

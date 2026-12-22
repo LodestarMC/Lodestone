@@ -18,7 +18,6 @@ public class LodestoneRenderLayer {
         particleTarget.endBatches(false);
         target.endBatches(false);
 
-        //Trails are already mapped to screen coordinates by lodestone, we clear the model view matrix here to prevent messing things up
         LodestoneRenderingSystem.clearModelViewMatrix();
 
         trailTarget.endBatches(false);

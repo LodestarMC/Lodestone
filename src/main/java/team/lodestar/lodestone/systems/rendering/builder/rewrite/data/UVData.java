@@ -9,7 +9,7 @@ public class UVData implements VertexData {
 
     @Override
     public void write(VertexConsumer consumer) {
-        
+        consumer.setUv(u, v);
     }
 
     @Override

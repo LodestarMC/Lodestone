@@ -1,5 +1,8 @@
 package team.lodestar.lodestone.modules.rendering.trail;
 
+import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+
 public class TrailDefinition {
     private final int maxSegments;
 
@@ -17,7 +20,12 @@ public class TrailDefinition {
         this.zPositions = new double[maxSegments];
     }
 
-    public void capturePosition(int x, int y, int z) {
+    public void captureData(Vec3 position, Vec3 velocity) {
+        capturePosition(position.x, position.y, position.z);
+        captureVelocity(velocity.x, velocity.y, velocity.z);
+    }
+
+    public void capturePosition(double x, double y, double z) {
         if (count == 0) {
             for (int i = 0; i < 3; i++) {
                 xPositions[i] = x;

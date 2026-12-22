@@ -3,16 +3,18 @@ package team.lodestar.lodestone.systems.rendering.builder.rewrite.data;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 public class PositionData implements VertexData {
 
     protected Vector3f position;
-    protected PoseStack.Pose pose;
+    protected Matrix4f pose;
 
     public PositionData() {
         this(new Vector3f());
     }
+
     public PositionData(Vector3f position) {
         this.position = position;
     }
@@ -23,7 +25,7 @@ public class PositionData implements VertexData {
             consumer.addVertex(position);
             return;
         }
-        consumer.addVertex(pose, position);
+        consumer.addVertex(pose, position.x, position.y, position.z);
     }
 
     @Override
@@ -36,8 +38,8 @@ public class PositionData implements VertexData {
         return this;
     }
 
-    public PositionData set(float negativeX, float negativeY, float negativeZ) {
-        position.set(negativeX, negativeY, negativeZ);
+    public PositionData set(float x, float y, float z) {
+        position.set(x, y, z);
         return this;
     }
 
@@ -45,16 +47,20 @@ public class PositionData implements VertexData {
         return position;
     }
 
+    public PositionData setPose(PoseStack pose) {
+        return setPose(pose.last());
+    }
+
     public PositionData setPose(PoseStack.Pose pose) {
+        return setPose(pose.pose());
+    }
+
+    public PositionData setPose(Matrix4f pose) {
         this.pose = pose;
         return this;
     }
 
-    public PoseStack.Pose getPose() {
+    public Matrix4f getPose() {
         return pose;
-    }
-
-    public PositionData clearPose() {
-        return setPose(null);
     }
 }

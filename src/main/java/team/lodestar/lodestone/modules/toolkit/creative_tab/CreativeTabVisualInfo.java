@@ -21,4 +21,8 @@ public abstract class CreativeTabVisualInfo {
     public void drawHeaderText(GuiGraphics guiGraphics, Font font, Component title, int x, int y) {
         guiGraphics.drawString(font, title, x, y, 4210752, false);
     }
+
+    public boolean handleSlotRendering(GuiGraphics guiGraphics, SlotStorage slot, int x, int y) {
+        return false;
+    }
 }

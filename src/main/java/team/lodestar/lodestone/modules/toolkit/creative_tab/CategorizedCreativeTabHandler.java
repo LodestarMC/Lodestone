@@ -1,6 +1,7 @@
 package team.lodestar.lodestone.modules.toolkit.creative_tab;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import net.minecraft.client.*;
 import net.minecraft.client.gui.*;
@@ -29,61 +30,74 @@ public class CategorizedCreativeTabHandler {
     }
 
     public static boolean renderSlot(GuiGraphics guiGraphics, Slot slot) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.screen instanceof CreativeModeInventoryScreen screen) {
-            if (!(slot instanceof CreativeModeInventoryScreen.CustomCreativeSlot)) {
-                return false;
-            }
-            var optional = getOpenCategorizedTab();
-            if (optional.isEmpty()) {
-                return false;
-            }
-            var categorizedTab = optional.get();
-            var visualInfo = categorizedTab.visualInfo;
-            if (visualInfo == null) {
-                return false;
-            }
-            var item = slot.getItem();
-            if (item.isEmpty()) {
-                var menu = screen.getMenu();
-                int row = menu.getRowIndexForScroll(screen.scrollOffs) + slot.getSlotIndex() / 9;
-                int column = slot.getContainerSlot() % 9;
-                int itemIndex = row * 9 + column;
-                var pose = guiGraphics.pose();
-                pose.pushPose();
-                pose.translate(0.0F, 0.0F, 100.0F);
+        var minecraft = Minecraft.getInstance();
+        if (!(minecraft.screen instanceof CreativeModeInventoryScreen screen)) {
+            return false;
+        }
+        if (!(slot instanceof CreativeModeInventoryScreen.CustomCreativeSlot)) {
+            return false;
+        }
+        var optional = getOpenCategorizedTab();
+        if (optional.isEmpty()) {
+            return false;
+        }
+        var categorizedTab = optional.get();
+        var visualInfo = categorizedTab.visualInfo;
+        if (visualInfo == null) {
+            return false;
+        }
+        var item = slot.getItem();
+        var menu = screen.getMenu();
+        int row = menu.getRowIndexForScroll(screen.scrollOffs) + slot.getSlotIndex() / 9;
+        int column = slot.getContainerSlot() % 9;
+        int itemIndex = row * 9 + column;
+        var data = categorizedTab.getSlotStorage(itemIndex);
 
-                var header = categorizedTab.getHeader(row);
-                if (header != null) {
-                    var texture = visualInfo.getHeaderTexture(header, row, column);
-                    if (texture.isPresent()) {
-                        var sprite = minecraft.getGuiSprites().getSprite(texture.get());
-                        visualInfo.drawHeaderSlot(guiGraphics, slot.x, slot.y, sprite);
-                    }
-                    if (column == 0) {
-                        var font = minecraft.font;
-                        var title = header.getHeaderText();
-                        int x = slot.x + 80 - font.width(title) / 2;
-                        int y = slot.y + 1;
-                        pose.pushPose();
-                        pose.translate(0.0F, 0.0F, 100.0F);
-                        visualInfo.drawHeaderText(guiGraphics, font, title, x, y);
-                        pose.popPose();
-                    }
-                }
-                else {
-                    var data = categorizedTab.getSlotStorage(itemIndex);
-                    var texture = visualInfo.getEmptySlotTexture(data);
-                    if (texture.isPresent()) {
-                        var sprite = minecraft.getGuiSprites().getSprite(texture.get());
-                        visualInfo.drawEmptySlot(guiGraphics, slot.x, slot.y, sprite);
-                    }
-                }
-                pose.popPose();
-                return true;
+        var pose = guiGraphics.pose();
+        pose.pushPose();
+        pose.translate(0.0F, 0.0F, 100.0F);
+
+        int x = slot.x;
+        int y = slot.y;
+        if (visualInfo.handleSlotRendering(guiGraphics, data, x, y)) {
+            pose.popPose();
+            return true;
+        }
+
+        var header = categorizedTab.getHeader(row);
+        if (header != null) {
+            drawHeader(guiGraphics, visualInfo, header, row, column, x, y);
+        }
+        else {
+            var texture = visualInfo.getEmptySlotTexture(data);
+            if (texture.isPresent()) {
+                var sprite = minecraft.getGuiSprites().getSprite(texture.get());
+                visualInfo.drawEmptySlot(guiGraphics, x, y, sprite);
             }
         }
-        return false;
+        pose.popPose();
+        return true;
+    }
+
+    public static void drawHeader(GuiGraphics guiGraphics, CreativeTabVisualInfo visualInfo, CreativeTabHeader header, int row, int column, int x, int y) {
+        var minecraft = Minecraft.getInstance();
+        var pose = guiGraphics.pose();
+        var texture = visualInfo.getHeaderTexture(header, row, column);
+        if (texture.isPresent()) {
+            var sprite = minecraft.getGuiSprites().getSprite(texture.get());
+            visualInfo.drawHeaderSlot(guiGraphics, x, y, sprite);
+        }
+        if (column != 0) {
+            return;
+        }
+        var font = minecraft.font;
+        var title = header.getHeaderText();
+        int headerX = x + 80 - font.width(title) / 2;
+        int headerY = y + 1;
+        pose.pushPose();
+        pose.translate(0.0F, 0.0F, 100.0F);
+        visualInfo.drawHeaderText(guiGraphics, font, title, headerX, headerY);
+        pose.popPose();
     }
 
     public static boolean disableSlotHighlight(Slot slot) {

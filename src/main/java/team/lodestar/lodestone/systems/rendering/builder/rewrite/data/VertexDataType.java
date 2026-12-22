@@ -8,7 +8,7 @@ public class VertexDataType<T extends VertexData> {
 
     public static VertexDataType<PositionData> POSITION = create(VertexFormatElement.POSITION, PositionData.class, PositionData::new);
     public static VertexDataType<ColorData> COLOR = create(VertexFormatElement.COLOR, ColorData.class, ColorData::new);
-    public static VertexDataType<UVData> UV = create(VertexFormatElement.UV, UVData.class, UVData::new);
+    public static VertexDataType<UVData> UV = create(VertexFormatElement.UV0, UVData.class, UVData::new);
     public static VertexDataType<LightData> LIGHT = create(VertexFormatElement.UV2, LightData.class, LightData::new);
     public static VertexDataType<NormalData> NORMAL = create(VertexFormatElement.NORMAL, NormalData.class, NormalData::new);
 

@@ -1,7 +1,10 @@
 package team.lodestar.lodestone.modules.rendering.trail;
 
 import com.mojang.blaze3d.vertex.*;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 import team.lodestar.lodestone.modules.core.easing.EasingSequence;
+import team.lodestar.lodestone.modules.rendering.LodestoneRenderingSystem;
 import team.lodestar.lodestone.systems.rendering.builder.rewrite.VFXBody;
 import team.lodestar.lodestone.systems.rendering.builder.rewrite.data.VertexDataType;
 
@@ -9,16 +12,20 @@ import static net.minecraft.util.Mth.lerp;
 
 public class TrailVFXBody extends VFXBody {
 
-    private float[] spineX = new float[256];
-    private float[] spineY = new float[256];
-    private float[] spineZ = new float[256];
-    private float[] perpX = new float[256];
-    private float[] perpY = new float[256];
-    private float[] perpZ = new float[256];
+    private float[] spineX = new float[64];
+    private float[] spineY = new float[64];
+    private float[] spineZ = new float[64];
+    private float[] perpX = new float[64];
+    private float[] perpY = new float[64];
+    private float[] perpZ = new float[64];
 
     private TrailDefinition definition;
 
-    private EasingSequence<Float> width;
+    private EasingSequence width;
+
+    public static TrailVFXBody create(VertexFormat format) {
+        return new TrailVFXBody(format);
+    }
 
     protected TrailVFXBody(VertexFormat format) {
         super(format);
@@ -29,12 +36,13 @@ public class TrailVFXBody extends VFXBody {
         return this;
     }
 
-    public TrailVFXBody setWidth(EasingSequence<Float> width) {
+    public TrailVFXBody setWidth(EasingSequence width) {
         this.width = width;
         return this;
     }
 
-    public void prepareMesh() {
+    @Override
+    public void render() {
         var camera = minecraft.gameRenderer.getMainCamera();
         var cameraPosition = camera.getPosition();
         double camX = cameraPosition.x;
@@ -68,9 +76,9 @@ public class TrailVFXBody extends VFXBody {
             int last = count - 1;
             if (i < last) {
                 int next = i + 1;
-                spineX[i] = (float) (lerp(x[i], x[next], partialTicks) - camX);
-                spineY[i] = (float) (lerp(y[i], y[next], partialTicks) - camY);
-                spineZ[i] = (float) (lerp(z[i], z[next], partialTicks) - camZ);
+                spineX[i] = (float) (lerp(partialTicks, x[i], x[next]) - camX);
+                spineY[i] = (float) (lerp(partialTicks, y[i], y[next]) - camY);
+                spineZ[i] = (float) (lerp(partialTicks, z[i], z[next]) - camZ);
                 continue;
             }
             double lastHx = x[last];
@@ -80,9 +88,9 @@ public class TrailVFXBody extends VFXBody {
             double curY = lastHy + yv;
             double curZ = lastHz + zv;
 
-            spineX[i] = (float) (lerp(lastHx, curX, partialTicks) - camX);
-            spineY[i] = (float) (lerp(lastHy, curY, partialTicks) - camY);
-            spineZ[i] = (float) (lerp(lastHz, curZ, partialTicks) - camZ);
+            spineX[i] = (float) (lerp(partialTicks, lastHx, curX) - camX);
+            spineY[i] = (float) (lerp(partialTicks, lastHy, curY) - camY);
+            spineZ[i] = (float) (lerp(partialTicks, lastHz, curZ) - camZ);
         }
 
         int lastSpine = spineCount - 1;
@@ -114,7 +122,7 @@ public class TrailVFXBody extends VFXBody {
             float len = (float) Math.sqrt(px * px + py * py + pz * pz);
             if (len > 0) {
                 float delta = (float) i / lastSpine;
-                float halfWidth = width.computeValue(delta);
+                float halfWidth = (float) width.easeValue(delta);
                 perpX[i] = (px / len) * halfWidth;
                 perpY[i] = (py / len) * halfWidth;
                 perpZ[i] = (pz / len) * halfWidth;
@@ -126,6 +134,7 @@ public class TrailVFXBody extends VFXBody {
         var position = access(VertexDataType.POSITION);
         var uv = access(VertexDataType.UV);
         var color = access(VertexDataType.COLOR);
+        var light = access(VertexDataType.LIGHT);
         for (int i = 0; i < spineCount; i++) {
             float delta = (float) i / lastSpine;
             float negativeX = spineX[i] - perpX[i];
@@ -146,7 +155,9 @@ public class TrailVFXBody extends VFXBody {
             if (i == lastSpine) {
                 color.setAlpha(0);
                 //Invisible Padding Data
+                position.set(negativeX, negativeY, negativeZ);
                 placeVertex();
+                position.set(positiveX, positiveY, positiveZ);
                 placeVertex();
             }
         }

@@ -1,9 +1,10 @@
 package team.lodestar.lodestone.systems.rendering.builder.rewrite;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.world.phys.Vec3;
 import team.lodestar.lodestone.systems.rendering.builder.rewrite.data.*;
 
 public abstract class VFXBody {
@@ -12,8 +13,8 @@ public abstract class VFXBody {
 
     private final VertexFormat format;
     private final VertexData[] dataArray;
+    private RenderTypeData renderData;
 
-    private VertexConsumer vertexConsumer;
     protected float partialTicks;
 
     protected VFXBody(VertexFormat format) {
@@ -21,9 +22,16 @@ public abstract class VFXBody {
         this.dataArray = new VertexData[format.getElements().size()];
     }
 
+    public abstract void render();
+
     public void getData(VertexData data) {
         int index = getElementIndex(data);
         dataArray[index] = data;
+    }
+
+    public VFXBody setRenderData(RenderTypeData renderData) {
+        this.renderData = renderData;
+        return this;
     }
 
     @SuppressWarnings("unchecked")
@@ -42,9 +50,15 @@ public abstract class VFXBody {
     }
 
     public void placeVertex() {
+        assert renderData != null;
+        var vertexConsumer = renderData.getVertexConsumer();
         for (VertexData vertexData : dataArray) {
             vertexData.write(vertexConsumer);
         }
+    }
+
+    protected Vec3 getCameraPosition() {
+        return minecraft.gameRenderer.getMainCamera().getPosition();
     }
 
     private int getElementIndex(VertexData data) {

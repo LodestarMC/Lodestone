@@ -46,7 +46,7 @@ public abstract class Easing {
 
     public int lerp(double delta, int min, int max) {
         var pct = ease(delta);
-        return min + Mth.floor(delta * (float)(max - min));
+        return min + Mth.floor(pct * (float)(max - min));
     }
 
     public float lerp(double delta, float min, float max) {
