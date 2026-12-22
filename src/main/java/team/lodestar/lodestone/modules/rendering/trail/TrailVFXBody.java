@@ -59,7 +59,6 @@ public class TrailVFXBody extends VFXBody {
         double camX = cameraPosition.x;
         double camY = cameraPosition.y;
         double camZ = cameraPosition.z;
-        var look = camera.getLookVector();
 
         int count = definition.getCount();
         if (count < 2) return;
@@ -126,9 +125,9 @@ public class TrailVFXBody extends VFXBody {
                 }
             }
 
-            float px = look.y() * dz - look.z() * dy;
-            float py = look.z() * dx - look.x() * dz;
-            float pz = look.x() * dy - look.y() * dx;
+            float px = spineY[i] * dz - spineZ[i] * dy;
+            float py = spineZ[i] * dx - spineX[i] * dz;
+            float pz = spineX[i] * dy - spineY[i] * dx;
 
             float len = (float) Math.sqrt(px * px + py * py + pz * pz);
             if (len > 0) {
