@@ -67,6 +67,8 @@ public class CategorizedCreativeTabHandler {
         var header = categorizedTab.getHeader(row);
         if (header != null) {
             drawHeader(guiGraphics, visualInfo, header, row, column, x, y);
+            pose.popPose();
+            return true;
         }
         else {
             var texture = visualInfo.getEmptySlotTexture(data);
@@ -76,7 +78,7 @@ public class CategorizedCreativeTabHandler {
             }
         }
         pose.popPose();
-        return true;
+        return false;
     }
 
     public static void drawHeader(GuiGraphics guiGraphics, CreativeTabVisualInfo visualInfo, CreativeTabHeader header, int row, int column, int x, int y) {
