@@ -9,6 +9,7 @@ import team.lodestar.lodestone.systems.rendering.builder.rewrite.VFXBody;
 import team.lodestar.lodestone.systems.rendering.builder.rewrite.data.VertexDataType;
 
 import static net.minecraft.util.Mth.lerp;
+import static com.mojang.blaze3d.vertex.VertexFormat.Mode.*;
 
 public class TrailVFXBody extends VFXBody {
 
@@ -22,6 +23,8 @@ public class TrailVFXBody extends VFXBody {
     private TrailDefinition definition;
 
     private EasingSequence width;
+
+    private VertexFormat.Mode mode = QUADS;
 
     public static TrailVFXBody create(VertexFormat format) {
         return new TrailVFXBody(format);
@@ -38,6 +41,14 @@ public class TrailVFXBody extends VFXBody {
 
     public TrailVFXBody setWidth(EasingSequence width) {
         this.width = width;
+        return this;
+    }
+
+    public TrailVFXBody setVertexFormatMode(VertexFormat.Mode mode) {
+        if (mode != TRIANGLE_STRIP && mode != QUADS) {
+            throw new IllegalArgumentException("TrailVFXBody only supports TRIANGLE_STRIP and QUADS vertex format modes.");
+        }
+        this.mode = mode;
         return this;
     }
 
@@ -143,24 +154,36 @@ public class TrailVFXBody extends VFXBody {
             float positiveX = spineX[i] + perpX[i];
             float positiveY = spineY[i] + perpY[i];
             float positiveZ = spineZ[i] + perpZ[i];
+            if (this.mode == QUADS) {
+                if (i > 0) {
+                    position.set(positiveX, positiveY, positiveZ);
+                    uv.setUV(1, delta);
+                    placeVertex();
 
-            if (i > 0) {
-                position.set(positiveX, positiveY, positiveZ);
-                uv.setUV(1, delta);
-                placeVertex();
+                    position.set(negativeX, negativeY, negativeZ);
+                    uv.setU(0);
+                    placeVertex();
+                }
 
-                position.set(negativeX, negativeY, negativeZ);
-                uv.setU(0);
-                placeVertex();
-            }
+                if (i < lastSpine) {
+                    position.set(negativeX, negativeY, negativeZ);
+                    uv.setUV(0, delta);
+                    placeVertex();
 
-            if (i < lastSpine) {
+                    position.set(positiveX, positiveY, positiveZ);
+                    uv.setU(1);
+                    placeVertex();
+                }
+            } else if (mode == TRIANGLE_STRIP) {
                 position.set(negativeX, negativeY, negativeZ);
                 uv.setUV(0, delta);
                 placeVertex();
+                if (i == 0) placeVertex();
+
                 position.set(positiveX, positiveY, positiveZ);
                 uv.setU(1);
                 placeVertex();
+                if (i == lastSpine) placeVertex();
             }
         }
     }
