@@ -61,19 +61,19 @@ public class StateDataBuilder {
 
     public RenderType.CompositeState createCompositeState(RenderType.OutlineProperty outline) {
         return new RenderType.CompositeState(
-                texture,
-                shader,
-                transparency,
-                depthTest,
-                cull,
-                lightmap,
-                overlay,
-                layering,
-                output,
-                texturing,
-                writeMask,
-                line,
-                colorLogic,
+                texture.getValue(),
+                shader.getValue(),
+                transparency.getValue(),
+                depthTest.getValue(),
+                cull.getValue(),
+                lightmap.getValue(),
+                overlay.getValue(),
+                layering.getValue(),
+                output.getValue(),
+                texturing.getValue(),
+                writeMask.getValue(),
+                line.getValue(),
+                colorLogic.getValue(),
                 outline
         );
     }
