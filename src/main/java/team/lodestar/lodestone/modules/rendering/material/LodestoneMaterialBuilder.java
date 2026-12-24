@@ -17,7 +17,7 @@ import team.lodestar.lodestone.modules.rendering.uniform.UniformDataBuilder;
 
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import static net.minecraft.client.renderer.RenderStateShard.*;
@@ -36,7 +36,7 @@ public class LodestoneMaterialBuilder {
     int bufferSize = 256;
 
     StateDataBuilder stateBuilder = StateDataBuilder.create();
-    UniformDataBuilder uniformBuilder;
+    UniformDataBuilder uniformBuilder = UniformData.create();
 
     OutlineProperty outlineProperty = OutlineProperty.NONE;
     RenderType outline;
@@ -45,12 +45,21 @@ public class LodestoneMaterialBuilder {
         this.id = id;
     }
 
+    public LodestoneMaterialBuilder(String id, CompositeState state, UniformData uniform, RenderType outline) {
+        this(id);
+        for (RenderStateShard shard : state.states) {
+            state(shard);
+        }
+        outline(outline, state.outlineProperty);
+        uniformBuilder.mergeChanges(uniform);
+    }
+
     public StateDataBuilder getStateData() {
         return stateBuilder;
     }
 
-    public UniformDataBuilder getUniformData() {
-        return uniformBuilder;
+    public Optional<UniformDataBuilder> getUniformData() {
+        return Optional.ofNullable(uniformBuilder);
     }
 
     public LodestoneMaterialBuilder apply(MaterialPreset... presets) {
@@ -64,12 +73,18 @@ public class LodestoneMaterialBuilder {
         return this;
     }
 
-    public LodestoneMaterialBuilder copyFrom(CompositeState state, UniformData uniform, RenderType outline) {
-        for (RenderStateShard shard : state.states) {
-            state(shard);
-        }
-        outline(outline, state.outlineProperty);
-        uniformBuilder.accept(uniform);
+    public LodestoneMaterialBuilder mergeChanges(StateDataBuilder stateData) {
+        stateBuilder.mergeChanges(stateData);
+        return this;
+    }
+
+    public LodestoneMaterialBuilder mergeChanges(UniformDataBuilder uniformData) {
+        uniformBuilder.mergeChanges(uniformData);
+        return this;
+    }
+
+    public LodestoneMaterialBuilder mergeChanges(UniformData uniformData) {
+        uniformBuilder.mergeChanges(uniformData);
         return this;
     }
 
@@ -96,25 +111,34 @@ public class LodestoneMaterialBuilder {
     public LodestoneMaterialBuilder cull() {
         return state(CULL);
     }
+
     public LodestoneMaterialBuilder lightmap() {
         return state(LIGHTMAP);
     }
 
+    public LodestoneMaterialBuilder translucent() {
+        additive = false;
+        return state(TRANSLUCENT_TRANSPARENCY);
+    }
+
+    public LodestoneMaterialBuilder additive() {
+        additive = true;
+        return state(ADDITIVE_TRANSPARENCY);
+    }
+
     public LodestoneMaterialBuilder state(RenderStateShard shard) {
-        stateBuilder.set(shard);
+        stateBuilder.shard(shard);
+        return this;
+    }
+
+    public LodestoneMaterialBuilder uniform(UniformDataBuilder data) {
+        uniformBuilder.mergeChanges(data);
         return this;
     }
 
     public LodestoneMaterialBuilder uniform(UniformData data) {
-        uniform().accept(data);
+        uniformBuilder.mergeChanges(data);
         return this;
-    }
-
-    public UniformDataBuilder uniform() {
-        if (uniformBuilder == null) {
-            this.uniformBuilder = new UniformDataBuilder();
-        }
-        return uniformBuilder;
     }
 
     public LodestoneMaterialBuilder format(VertexFormat vertexFormat) {
@@ -140,7 +164,7 @@ public class LodestoneMaterialBuilder {
 
     public LodestoneMaterial build() {
         var state = stateBuilder.createCompositeState(outlineProperty);
-        var uniform = uniformBuilder != null ? uniformBuilder.build() : null;
+        var uniform = uniformBuilder.build();
         return new LodestoneMaterial(this, state, uniform);
     }
 }

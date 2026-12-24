@@ -2,8 +2,9 @@ package team.lodestar.lodestone.modules.rendering.vfx.body.trail;
 
 import com.mojang.blaze3d.vertex.*;
 import team.lodestar.lodestone.modules.core.easing.EasingSequence;
+import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterial;
 import team.lodestar.lodestone.modules.rendering.vfx.data.vertex.VertexDataType;
-import team.lodestar.lodestone.modules.rendering.vfx.RenderTypeData;
+import team.lodestar.lodestone.modules.rendering.vfx.MaterialData;
 import team.lodestar.lodestone.modules.rendering.vfx.body.VFXBody;
 import team.lodestar.lodestone.modules.rendering.vfx.modifier.VertexModifier;
 
@@ -45,8 +46,8 @@ public class TrailVFXBody extends VFXBody {
     }
 
     @Override
-    public TrailVFXBody setRenderData(RenderTypeData renderData) {
-        return (TrailVFXBody) super.setRenderData(renderData);
+    public TrailVFXBody setMaterial(LodestoneMaterial material) {
+        return (TrailVFXBody) super.setMaterial(material);
     }
 
     @Override

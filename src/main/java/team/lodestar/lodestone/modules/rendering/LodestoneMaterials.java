@@ -58,19 +58,4 @@ public class LodestoneMaterials {
     public static final MaterialProvider ADDITIVE_ROUNDED_TEXTURE_TRIANGLE = new MaterialProvider("additive_rounded_triangle_texture", ROUNDED_TRIANGLE_TEXTURE, ADDITIVE, CULLING, LIGHTMAP);
     public static final MaterialProvider ADDITIVE_NINE_SLICE_TEXTURE = new MaterialProvider("additive_nine_slice_texture", NINE_SLICE, ADDITIVE, CULLING, LIGHTMAP);
     public static final MaterialProvider ADDITIVE_DISTORTED_NINE_SLICE_TEXTURE = new MaterialProvider("additive_distorted_nine_slice_texture", DISTORTED_NINE_SLICE_TEXTURE, ADDITIVE, CULLING, LIGHTMAP);
-
-
-    public static final LodestoneMaterial MATERIAL;
-
-    static {
-        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("mod", "texture");
-        UniformDataBuilder uniformData = UniformData.create();
-        StateDataBuilder stateData = StateDataBuilder.create();
-
-        uniformData.setUniform("uniform", 1);
-        stateData.set(RenderStateShard.TRANSLUCENT_TRANSPARENCY);
-
-        TextureMaterialToken token = TextureMaterialToken.createToken(texture).withUniformData(uniformData).withStateData(stateData);
-        MATERIAL = ADDITIVE_TWO_SIDED_TEXTURE_TRIANGLE.apply(token);
-    }
 }

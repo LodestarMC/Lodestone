@@ -31,10 +31,14 @@ public abstract class ItemHolderBlockEntity extends LodestoneBlockEntity impleme
 
     @Override
     public ItemInteractionResult onUseWithItem(Player pPlayer, ItemStack pStack, InteractionHand pHand) {
-        if (level instanceof ServerLevel serverLevel) {
-            inventory.performInteraction(serverLevel, pPlayer, pHand);
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return ItemInteractionResult.CONSUME;
         }
-        return ItemInteractionResult.SUCCESS;
+        if (inventory.interact(serverLevel, pPlayer, pHand)) {
+            return ItemInteractionResult.SUCCESS;
+        }
+
+        return ItemInteractionResult.CONSUME;
     }
 
     @Override

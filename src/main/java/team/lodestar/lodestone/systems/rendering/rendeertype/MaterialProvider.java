@@ -1,7 +1,6 @@
 package team.lodestar.lodestone.systems.rendering.rendeertype;
 
 import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterial;
-import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterialBuilder;
 import team.lodestar.lodestone.modules.rendering.material.MaterialPreset;
 
 import java.util.Arrays;
@@ -41,7 +40,7 @@ public class MaterialProvider {
             return cache.get(token);
         }
         var builder = LodestoneMaterial.create(id, presets);
-        token.bakeData(builder);
+        token.writeTokenData(builder);
 
         var material = builder.build();
         cache.put(token, material);

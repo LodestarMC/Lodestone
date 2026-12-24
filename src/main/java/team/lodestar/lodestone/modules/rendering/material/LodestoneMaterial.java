@@ -51,14 +51,13 @@ public class LodestoneMaterial extends RenderType {
         return stateData;
     }
 
-    public @Nullable UniformData getUniformData() {
+    public UniformData getUniformData() {
         return uniformData;
     }
 
     public LodestoneMaterial dynamicCopy(Object key, Consumer<LodestoneMaterialBuilder> modifier) {
         if (!copies.containsKey(key)) {
-            var builder = create(name);
-            builder.copyFrom(stateData, uniformData, outline);
+            var builder = modify();
             modifier.accept(builder);
             copies.put(key, builder.build());
         }
@@ -70,7 +69,7 @@ public class LodestoneMaterial extends RenderType {
     }
 
     public LodestoneMaterialBuilder modify(String newId) {
-        return new LodestoneMaterialBuilder(newId).copyFrom(stateData, uniformData, outline);
+        return new LodestoneMaterialBuilder(newId, stateData, uniformData, outline);
     }
 
     @Override
@@ -86,16 +85,6 @@ public class LodestoneMaterial extends RenderType {
     @Override
     public String toString() {
         return "LodestoneMaterial[" + name + ":" + stateData + ":" + uniformData + "]";
-    }
-
-    @Override
-    public void draw(MeshData meshData) {
-        //TODO: Test whatever this was
-        //I think there's a better way to do this, but this makes sure our depth writing is correct
-        RenderSystem.depthMask(stateData.writeMaskState.writeDepth);
-        this.setupRenderState();
-        BufferUploader.drawWithShader(meshData);
-        this.clearRenderState();
     }
 
     public boolean isAdditive() {

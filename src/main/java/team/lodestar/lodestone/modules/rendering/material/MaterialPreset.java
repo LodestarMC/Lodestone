@@ -16,8 +16,12 @@ public interface MaterialPreset {
     MaterialPreset BLOCK = b -> b.texture(LOCATION_BLOCKS).shader(LodestoneShaders.LODESTONE_TEXTURE).lightmap();
     MaterialPreset TEXT = b -> b.shader(LodestoneShaders.LODESTONE_TEXT);
 
-    MaterialPreset TRANSLUCENT = b -> b.state(RenderStateShard.TRANSLUCENT_TRANSPARENCY);
-    MaterialPreset ADDITIVE = b -> b.state(StateShards.ADDITIVE_TRANSPARENCY);
+    MaterialPreset TRANSLUCENT = LodestoneMaterialBuilder::translucent;
+    MaterialPreset ADDITIVE = LodestoneMaterialBuilder::additive;
+
+    MaterialPreset DEPTH_WRITE = b -> b.state(StateShards.DEPTH_WRITE);
+    MaterialPreset COLOR_WRITE = b -> b.state(StateShards.COLOR_WRITE);
+
 
     MaterialPreset CULLING = LodestoneMaterialBuilder::cull;
     MaterialPreset LIGHTMAP = LodestoneMaterialBuilder::lightmap;

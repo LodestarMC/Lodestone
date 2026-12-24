@@ -36,8 +36,8 @@ public class TextureMaterialToken {
         this.texture = texture;
     }
 
-    protected void bakeData(LodestoneMaterialBuilder builder) {
-
+    protected void writeTokenData(LodestoneMaterialBuilder builder) {
+        builder.texture(this);
     }
 
     public ConfiguredTextureMaterialToken withStateData(RenderStateShard... data) {
@@ -46,7 +46,7 @@ public class TextureMaterialToken {
 
     public ConfiguredTextureMaterialToken withStateData(Collection<RenderStateShard> data) {
         var builder = StateDataBuilder.create();
-        builder.setAll(data);
+        builder.shards(data);
         return withStateData(builder);
     }
 
@@ -55,7 +55,7 @@ public class TextureMaterialToken {
     }
 
     public ConfiguredTextureMaterialToken withUniformData(UniformData data) {
-        return withUniformData(data.configure());
+        return withUniformData(data.modify());
     }
 
     public ConfiguredTextureMaterialToken withUniformData(UniformDataBuilder data) {

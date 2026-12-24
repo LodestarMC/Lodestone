@@ -2,7 +2,6 @@ package team.lodestar.lodestone.modules.rendering.uniform;
 
 import com.mojang.blaze3d.shaders.Uniform;
 import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.client.resources.model.Material;
 import org.apache.commons.lang3.ArrayUtils;
 import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterialBuilder;
 import team.lodestar.lodestone.modules.rendering.material.MaterialPreset;
@@ -32,8 +31,12 @@ public class UniformData implements MaterialPreset {
         return builder.uniform(this);
     }
 
-    public UniformDataBuilder configure() {
-        return create().accept(this);
+    public boolean isEmpty() {
+        return uniformValues.isEmpty() && samplerValues.isEmpty();
+    }
+
+    public UniformDataBuilder modify() {
+        return create().mergeChanges(this);
     }
 
     public void setValues(ShaderInstance instance) {
@@ -70,30 +73,40 @@ public class UniformData implements MaterialPreset {
         if (!(o instanceof UniformData that)) {
             return false;
         }
-        if (uniformValues.size() != that.uniformValues.size()) {
-            return false;
-        }
-        for (Map.Entry<String, Float[]> entry : uniformValues.entrySet()) {
-            Float[] otherValues = that.uniformValues.get(entry.getKey());
-            if (!Arrays.equals(entry.getValue(), otherValues)) {
-                return false;
-            }
-        }
-
-        if (samplerValues.size() != that.samplerValues.size()) {
-            return false;
-        }
-        for (Map.Entry<String, Integer> entry : samplerValues.entrySet()) {
-            if (!Objects.equals(entry.getValue(), that.samplerValues.get(entry.getKey()))) {
-                return false;
-            }
-        }
-
-        return true;
+        return equals(uniformValues, samplerValues, that.uniformValues, that.samplerValues);
     }
 
     @Override
     public int hashCode() {
+        return hashCode(uniformValues, samplerValues);
+    }
+
+    public static boolean equals(ConcurrentHashMap<String, Float[]> uniformValues, ConcurrentHashMap<String, Integer> samplerValues, ConcurrentHashMap<String, Float[]> otherUniforms, ConcurrentHashMap<String, Integer> otherSamplers) {
+        if (uniformValues.size() != otherUniforms.size()) {
+            return false;
+        }
+        for (String key : uniformValues.keySet()) {
+            var values = uniformValues.get(key);
+            var otherValues = otherUniforms.get(key);
+            if (!Arrays.equals(values, otherValues)) {
+                return false;
+            }
+        }
+
+        if (samplerValues.size() != otherSamplers.size()) {
+            return false;
+        }
+        for (String key : samplerValues.keySet()) {
+            var value = samplerValues.get(key);
+            var otherValue = otherSamplers.get(key);
+            if (!value.equals(otherValue)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public static int hashCode(ConcurrentHashMap<String, Float[]> uniformValues, ConcurrentHashMap<String, Integer> samplerValues) {
         int result = 1;
 
         List<String> uniformKeys = new ArrayList<>(uniformValues.keySet());

@@ -1,8 +1,7 @@
 package team.lodestar.lodestone.systems.rendering.rendeertype;
 
-import net.minecraft.client.renderer.RenderType;
+import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterialBuilder;
 import team.lodestar.lodestone.modules.rendering.material.state.StateDataBuilder;
-import team.lodestar.lodestone.modules.rendering.uniform.UniformData;
 import team.lodestar.lodestone.modules.rendering.uniform.UniformDataBuilder;
 
 import java.util.*;
@@ -17,14 +16,31 @@ public class ConfiguredTextureMaterialToken extends TextureMaterialToken {
     }
 
     @Override
+    protected void writeTokenData(LodestoneMaterialBuilder builder) {
+        if (stateData != null) {
+            builder.mergeChanges(stateData);
+        }
+        if (uniformData != null) {
+            builder.mergeChanges(uniformData);
+        }
+        super.writeTokenData(builder);
+    }
+
+    @Override
     public ConfiguredTextureMaterialToken withStateData(StateDataBuilder data) {
+        if (stateData != null) {
+            stateData.mergeChanges(data);
+        }
+        else {
+            stateData = data;
+        }
         return this;
     }
 
     @Override
     public ConfiguredTextureMaterialToken withUniformData(UniformDataBuilder data) {
         if (uniformData != null) {
-            uniformData.accept(data);
+            uniformData.mergeChanges(data);
         }
         else {
             uniformData = data;
@@ -35,14 +51,6 @@ public class ConfiguredTextureMaterialToken extends TextureMaterialToken {
     @Override
     public ConfiguredTextureMaterialToken configure() {
         return this;
-    }
-
-    public StateDataBuilder getStateData() {
-        return stateData;
-    }
-
-    public UniformDataBuilder getUniformData() {
-        return uniformData;
     }
 
     @Override

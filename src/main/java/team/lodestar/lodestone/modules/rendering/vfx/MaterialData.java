@@ -7,36 +7,36 @@ import team.lodestar.lodestone.modules.rendering.LodestoneRenderingSystem;
 import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterialBuilder;
 import team.lodestar.lodestone.systems.rendering.LodestoneRenderLayer;
 
-public class RenderTypeData {
+public class MaterialData {
 
     protected LodestoneRenderLayer renderLayer = LodestoneRenderingSystem.DEFERRED_RENDER;
     protected MultiBufferSource bufferSource;
 
     protected RenderType renderType;
 
-    public static RenderTypeData create(LodestoneMaterialBuilder builder) {
+    public static MaterialData create(LodestoneMaterialBuilder builder) {
         return create(builder.build());
     }
 
-    public static RenderTypeData create(RenderType renderType) {
-        return new RenderTypeData(renderType);
+    public static MaterialData create(RenderType renderType) {
+        return new MaterialData(renderType);
     }
 
-    protected RenderTypeData(RenderType renderType) {
+    protected MaterialData(RenderType renderType) {
         set(renderType);
     }
 
-    public RenderTypeData setRenderLayer(LodestoneRenderLayer renderLayer) {
+    public MaterialData setRenderLayer(LodestoneRenderLayer renderLayer) {
         this.renderLayer = renderLayer;
         return this;
     }
 
-    public RenderTypeData setBufferSource(MultiBufferSource bufferSource) {
+    public MaterialData setBufferSource(MultiBufferSource bufferSource) {
         this.bufferSource = bufferSource;
         return this;
     }
 
-    public RenderTypeData set(RenderType renderType) {
+    public MaterialData set(RenderType renderType) {
         this.renderType = renderType;
         return this;
     }

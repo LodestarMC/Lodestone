@@ -254,13 +254,17 @@ public class LodestoneItemStackHandler extends ItemStackHandler {
         var builder = InventoryInteractionResult.insert();
         for (int i = 0; i < getSlots(); i++) {
             var current = getStackInSlot(0);
+            var previous = remaining.getCount();
             remaining = insertItem(i, remaining, simulate);
-            int addedCount = stack.getCount() - remaining.getCount();
-            var inserted = remaining.copyWithCount(addedCount);
+            int addedCount = previous - remaining.getCount();
+            var inserted = stack.copyWithCount(addedCount);
             builder.internalChange(ItemStackTransaction.updated(current, inserted, i));
             if (remaining.isEmpty()) {
                 break;
             }
+        }
+        if (!remaining.isEmpty()) {
+            return Optional.empty();
         }
         builder.externalChange(ItemStackTransaction.updated(stack, remaining, -1));
         var result = builder.build();

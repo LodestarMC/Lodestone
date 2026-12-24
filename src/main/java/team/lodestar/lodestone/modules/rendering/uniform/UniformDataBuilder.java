@@ -3,28 +3,24 @@ package team.lodestar.lodestone.modules.rendering.uniform;
 import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.Collection;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public class UniformDataBuilder {
-
     protected final ConcurrentHashMap<String, Float[]> uniformValues = new ConcurrentHashMap<>();
+
     protected final ConcurrentHashMap<String, Integer> samplerValues = new ConcurrentHashMap<>();
 
-    public UniformDataBuilder accept(Consumer<UniformDataBuilder> modifier) {
-        modifier.accept(this);
-        return this;
+    public UniformDataBuilder mergeChanges(UniformData data) {
+        return mergeChanges(data.uniformValues, data.samplerValues);
     }
 
-    public UniformDataBuilder accept(UniformData data) {
-        return accept(data.uniformValues, data.samplerValues);
+    public UniformDataBuilder mergeChanges(UniformDataBuilder data) {
+        return mergeChanges(data.uniformValues, data.samplerValues);
     }
 
-    public UniformDataBuilder accept(UniformDataBuilder data) {
-        return accept(data.uniformValues, data.samplerValues);
-    }
-
-    public UniformDataBuilder accept(ConcurrentHashMap<String, Float[]> uniformValues, ConcurrentHashMap<String, Integer> samplerValues) {
+    public UniformDataBuilder mergeChanges(ConcurrentHashMap<String, Float[]> uniformValues, ConcurrentHashMap<String, Integer> samplerValues) {
         var builder = UniformData.create();
         for (String key : uniformValues.keySet()) {
             float[] primitive = ArrayUtils.toPrimitive(uniformValues.get(key));
@@ -65,5 +61,19 @@ public class UniformDataBuilder {
 
     public UniformData build() {
         return new UniformData(uniformValues, samplerValues);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof UniformDataBuilder that)) {
+            return false;
+        }
+        return UniformData.equals(uniformValues, samplerValues, that.uniformValues, that.samplerValues);
+    }
+
+    @Override
+    public int hashCode() {
+        return UniformData.hashCode(uniformValues, samplerValues);
     }
 }

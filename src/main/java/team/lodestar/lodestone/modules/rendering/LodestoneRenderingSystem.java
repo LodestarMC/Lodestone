@@ -135,7 +135,7 @@ public class LodestoneRenderingSystem {
         ShaderInstance shader = optional.get();
         if (renderType instanceof LodestoneMaterial lodestoneMaterial) {
             var data = lodestoneMaterial.getUniformData();
-            if (data != null) {
+            if (!data.isEmpty()) {
                 data.setValues(shader);
             }
         }
