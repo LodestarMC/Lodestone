@@ -6,7 +6,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import org.jetbrains.annotations.NotNull;
 import team.lodestar.lodestone.modules.rendering.LodestoneRenderingSystem;
-import team.lodestar.lodestone.systems.rendering.rendeertype.*;
+import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterial;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -36,20 +36,21 @@ public class LodestoneBufferSource extends MultiBufferSource.BufferSource {
         }
     }
 
-    public @NotNull VertexConsumer getBuffer(@NotNull LodestoneRenderTypeBuilder renderTypeBuilder) {
-        return getBuffer(renderTypeBuilder.getRenderType());
-    }
-
     @Override
     public @NotNull VertexConsumer getBuffer(@NotNull RenderType renderType) {
-        if (!fixedBuffers.containsKey(renderType)) {
-            fixedBuffers.put(renderType, bufferSupplier.get());
-            if (renderType instanceof LodestoneRenderType lodestoneRenderType) {
-                var group = lodestoneRenderType.isAdditive() ? additives : nonAdditives;
-                group.add(renderType);
-            }
-        }
+        prepareBuffer(renderType);
         return super.getBuffer(renderType);
+    }
+
+    private void prepareBuffer(@NotNull RenderType renderType) {
+        if (fixedBuffers.containsKey(renderType)) {
+            return;
+        }
+        fixedBuffers.put(renderType, bufferSupplier.get());
+        if (renderType instanceof LodestoneMaterial material) {
+            var group = material.isAdditive() ? additives : nonAdditives;
+            group.add(renderType);
+        }
     }
 
     @Override

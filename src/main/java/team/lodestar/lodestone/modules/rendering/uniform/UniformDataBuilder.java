@@ -1,4 +1,4 @@
-package team.lodestar.lodestone.systems.rendering.uniform;
+package team.lodestar.lodestone.modules.rendering.uniform;
 
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -17,16 +17,21 @@ public class UniformDataBuilder {
     }
 
     public UniformDataBuilder accept(UniformData data) {
-        if (data == null) {
-            return this;
-        }
+        return accept(data.uniformValues, data.samplerValues);
+    }
+
+    public UniformDataBuilder accept(UniformDataBuilder data) {
+        return accept(data.uniformValues, data.samplerValues);
+    }
+
+    public UniformDataBuilder accept(ConcurrentHashMap<String, Float[]> uniformValues, ConcurrentHashMap<String, Integer> samplerValues) {
         var builder = UniformData.create();
-        for (String key : data.uniformValues.keySet()) {
-            float[] primitive = ArrayUtils.toPrimitive(data.uniformValues.get(key));
+        for (String key : uniformValues.keySet()) {
+            float[] primitive = ArrayUtils.toPrimitive(uniformValues.get(key));
             builder.setUniform(key, primitive);
         }
-        for (String key : data.samplerValues.keySet()) {
-            builder.setSampler(key, data.samplerValues.get(key));
+        for (String key : samplerValues.keySet()) {
+            builder.setSampler(key, samplerValues.get(key));
         }
         return builder;
     }

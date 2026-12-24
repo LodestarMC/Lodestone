@@ -1,15 +1,15 @@
-package team.lodestar.lodestone.modules.rendering.trail;
+package team.lodestar.lodestone.modules.rendering.vfx.body.trail;
 
 import com.mojang.blaze3d.vertex.*;
-import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 import team.lodestar.lodestone.modules.core.easing.EasingSequence;
-import team.lodestar.lodestone.modules.rendering.LodestoneRenderingSystem;
-import team.lodestar.lodestone.systems.rendering.builder.rewrite.VFXBody;
-import team.lodestar.lodestone.systems.rendering.builder.rewrite.data.VertexDataType;
+import team.lodestar.lodestone.modules.rendering.vfx.data.vertex.VertexDataType;
+import team.lodestar.lodestone.modules.rendering.vfx.RenderTypeData;
+import team.lodestar.lodestone.modules.rendering.vfx.body.VFXBody;
+import team.lodestar.lodestone.modules.rendering.vfx.modifier.VertexModifier;
 
 import static net.minecraft.util.Mth.lerp;
 import static com.mojang.blaze3d.vertex.VertexFormat.Mode.*;
+import static team.lodestar.lodestone.modules.rendering.vfx.data.VFXDataType.*;
 
 public class TrailVFXBody extends VFXBody {
 
@@ -42,6 +42,16 @@ public class TrailVFXBody extends VFXBody {
     public TrailVFXBody setWidth(EasingSequence width) {
         this.width = width;
         return this;
+    }
+
+    @Override
+    public TrailVFXBody setRenderData(RenderTypeData renderData) {
+        return (TrailVFXBody) super.setRenderData(renderData);
+    }
+
+    @Override
+    public TrailVFXBody addModifier(VertexModifier modifier) {
+        return (TrailVFXBody) super.addModifier(modifier);
     }
 
     public TrailVFXBody setVertexFormatMode(VertexFormat.Mode mode) {
@@ -145,6 +155,8 @@ public class TrailVFXBody extends VFXBody {
         var uv = access(VertexDataType.UV);
         var color = access(VertexDataType.COLOR);
         var light = access(VertexDataType.LIGHT);
+
+        var buffer = access(TRAIL);
         for (int i = 0; i < spineCount; i++) {
             float delta = (float) i / lastSpine;
             float negativeX = spineX[i] - perpX[i];
@@ -153,6 +165,8 @@ public class TrailVFXBody extends VFXBody {
             float positiveX = spineX[i] + perpX[i];
             float positiveY = spineY[i] + perpY[i];
             float positiveZ = spineZ[i] + perpZ[i];
+
+            buffer.setDelta(delta);
             if (this.mode == QUADS) {
                 if (i > 0) {
                     position.set(positiveX, positiveY, positiveZ);
@@ -160,7 +174,7 @@ public class TrailVFXBody extends VFXBody {
                     placeVertex();
 
                     position.set(negativeX, negativeY, negativeZ);
-                    uv.setU(0);
+                    uv.setUV(0, delta);
                     placeVertex();
                 }
 
@@ -170,7 +184,7 @@ public class TrailVFXBody extends VFXBody {
                     placeVertex();
 
                     position.set(positiveX, positiveY, positiveZ);
-                    uv.setU(1);
+                    uv.setUV(1, delta);
                     placeVertex();
                 }
             } else if (mode == TRIANGLE_STRIP) {
@@ -180,7 +194,7 @@ public class TrailVFXBody extends VFXBody {
                 if (i == 0) placeVertex();
 
                 position.set(positiveX, positiveY, positiveZ);
-                uv.setU(1);
+                uv.setUV(1, delta);
                 placeVertex();
                 if (i == lastSpine) placeVertex();
             }

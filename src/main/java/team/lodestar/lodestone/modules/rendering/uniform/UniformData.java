@@ -1,23 +1,22 @@
-package team.lodestar.lodestone.systems.rendering.uniform;
+package team.lodestar.lodestone.modules.rendering.uniform;
 
-import com.mojang.blaze3d.shaders.AbstractUniform;
 import com.mojang.blaze3d.shaders.Uniform;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.client.resources.model.Material;
 import org.apache.commons.lang3.ArrayUtils;
+import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterialBuilder;
+import team.lodestar.lodestone.modules.rendering.material.MaterialPreset;
 
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
 import java.util.*;
 import java.util.concurrent.*;
 
-public class UniformData {
+public class UniformData implements MaterialPreset {
 
     protected final ConcurrentHashMap<String, Float[]> uniformValues;
     protected final ConcurrentHashMap<String, Integer> samplerValues;
 
     public static final UniformData DEPTH_FADE = create().applyDepthFade().build();
-    public static final UniformData LUMITRANSPARENT = create().useLuminescenceAsAlpha().build();
-    public static final UniformData LUMITRANSPARENT_DEPTH_FADE = create().useLuminescenceAsAlpha().applyDepthFade().build();
+    public static final UniformData LUMINESCENCE_AS_ALPHA = create().useLuminescenceAsAlpha().build();
 
     public static UniformDataBuilder create() {
         return new UniformDataBuilder();
@@ -28,30 +27,35 @@ public class UniformData {
         this.samplerValues = samplerValues;
     }
 
-    public UniformData fuse(UniformData other) {
-        var builder = UniformData.create();
-        return builder.accept(this).accept(other).build();
+    @Override
+    public LodestoneMaterialBuilder apply(LodestoneMaterialBuilder builder) {
+        return builder.uniform(this);
+    }
+
+    public UniformDataBuilder configure() {
+        return create().accept(this);
     }
 
     public void setValues(ShaderInstance instance) {
         for (String key : uniformValues.keySet()) {
-            if (instance.getUniform(key) instanceof Uniform uniform) {
-                int type = uniform.getType();
+            if (!(instance.getUniform(key) instanceof Uniform uniform)) {
+                continue;
+            }
+            int type = uniform.getType();
 
-                float[] floatValues = ArrayUtils.toPrimitive(uniformValues.get(key));
-                if (type <= 3) {
-                    int[] intValues = new int[floatValues.length];
-                    for (int i = 0; i < floatValues.length; i++) {
-                        intValues[i] = (int) floatValues[i];
-                    }
-                    var buffer = uniform.getIntBuffer();
-                    buffer.position(0);
-                    buffer.put(intValues);
-                } else {
-                    var buffer = uniform.getFloatBuffer();
-                    buffer.position(0);
-                    buffer.put(floatValues);
+            float[] floatValues = ArrayUtils.toPrimitive(uniformValues.get(key));
+            if (type <= 3) {
+                int[] intValues = new int[floatValues.length];
+                for (int i = 0; i < floatValues.length; i++) {
+                    intValues[i] = (int) floatValues[i];
                 }
+                var buffer = uniform.getIntBuffer();
+                buffer.position(0);
+                buffer.put(intValues);
+            } else {
+                var buffer = uniform.getFloatBuffer();
+                buffer.position(0);
+                buffer.put(floatValues);
             }
         }
         for (String key : samplerValues.keySet()) {

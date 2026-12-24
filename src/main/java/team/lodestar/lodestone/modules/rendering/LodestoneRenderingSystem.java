@@ -11,7 +11,7 @@ import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL30C;
 import team.lodestar.lodestone.helpers.RenderHelper;
 import team.lodestar.lodestone.systems.rendering.LodestoneRenderLayer;
-import team.lodestar.lodestone.systems.rendering.rendeertype.LodestoneRenderType;
+import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterial;
 import team.lodestar.lodestone.systems.rendering.shader.ExtendedShaderInstance;
 
 import java.util.*;
@@ -133,8 +133,8 @@ public class LodestoneRenderingSystem {
             return;
         }
         ShaderInstance shader = optional.get();
-        if (renderType instanceof LodestoneRenderType lodestoneRenderType) {
-            var data = lodestoneRenderType.getUniformData();
+        if (renderType instanceof LodestoneMaterial lodestoneMaterial) {
+            var data = lodestoneMaterial.getUniformData();
             if (data != null) {
                 data.setValues(shader);
             }

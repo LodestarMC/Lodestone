@@ -6,10 +6,10 @@ import team.lodestar.lodestone.systems.rendering.rendeertype.*;
 
 public class LodestoneBufferWrapper implements MultiBufferSource {
 
-    public final RenderTypeProvider provider;
+    public final MaterialProvider provider;
     public final MultiBufferSource buffer;
 
-    public LodestoneBufferWrapper(RenderTypeProvider provider, MultiBufferSource buffer) {
+    public LodestoneBufferWrapper(MaterialProvider provider, MultiBufferSource buffer) {
         this.provider = provider;
         this.buffer = buffer;
     }
@@ -17,8 +17,8 @@ public class LodestoneBufferWrapper implements MultiBufferSource {
     @Override
     public VertexConsumer getBuffer(RenderType renderType) {
         if (renderType instanceof RenderType.CompositeRenderType composite && composite.state.textureState instanceof RenderStateShard.TextureStateShard textureState) {
-            var key = provider.apply(RenderTypeToken.createToken(textureState));
-            return buffer.getBuffer(key.getRenderType());
+            var material = provider.apply(TextureMaterialToken.createToken(textureState));
+            return buffer.getBuffer(material);
         }
         return buffer.getBuffer(renderType);
     }

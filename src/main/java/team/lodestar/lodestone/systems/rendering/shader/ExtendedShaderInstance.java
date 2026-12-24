@@ -6,8 +6,8 @@ import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.GsonHelper;
 import team.lodestar.lodestone.*;
-import team.lodestar.lodestone.systems.rendering.uniform.UniformData;
-import team.lodestar.lodestone.systems.rendering.uniform.UniformDataBuilder;
+import team.lodestar.lodestone.modules.rendering.uniform.UniformData;
+import team.lodestar.lodestone.modules.rendering.uniform.UniformDataBuilder;
 
 import java.io.IOException;
 import java.io.Reader;

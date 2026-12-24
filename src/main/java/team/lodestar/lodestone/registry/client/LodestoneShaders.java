@@ -8,7 +8,6 @@ import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import team.lodestar.lodestone.LodestoneLib;
 import team.lodestar.lodestone.systems.rendering.shader.ShaderRegister;
 import team.lodestar.lodestone.systems.rendering.shader.ShaderHolder;
-import team.lodestar.lodestone.systems.rendering.shader.compute.ComputeProgram;
 
 import static team.lodestar.lodestone.LodestoneLib.lodestonePath;
 
@@ -18,10 +17,9 @@ public class LodestoneShaders {
 
     public static ShaderHolder LODESTONE_TEXTURE = SHADERS.register(new ShaderHolder(lodestonePath("lodestone_texture"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP));
     public static ShaderHolder DISTORTED_TEXTURE = SHADERS.register(new ShaderHolder(lodestonePath("distorted_texture"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP));
-    public static ShaderHolder TEXTURE_FADE = SHADERS.register(new ShaderHolder(lodestonePath("texture_fade"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP));
-    public static ShaderHolder LODESTONE_TEXT = SHADERS.register(new ShaderHolder(lodestonePath("lodestone_text"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP));
 
-    public static ShaderHolder PARTICLE = SHADERS.register(new ShaderHolder(lodestonePath("particle/lodestone_particle"), DefaultVertexFormat.PARTICLE));
+    public static ShaderHolder LODESTONE_TEXT = SHADERS.register(new ShaderHolder(lodestonePath("lodestone_text"), DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP));
+    public static ShaderHolder LODESTONE_PARTICLE = SHADERS.register(new ShaderHolder(lodestonePath("particle/lodestone_particle"), DefaultVertexFormat.PARTICLE));
 
     public static ShaderHolder SCREEN_PARTICLE = SHADERS.register(new ShaderHolder(lodestonePath("screen/screen_particle"), DefaultVertexFormat.POSITION_TEX_COLOR));
     public static ShaderHolder SCREEN_DISTORTED_TEXTURE = SHADERS.register(new ShaderHolder(lodestonePath("screen/screen_distorted_texture"), DefaultVertexFormat.POSITION_TEX_COLOR));
@@ -38,15 +36,6 @@ public class LodestoneShaders {
     public static ShaderHolder MANUAL_NINE_SLICE = SHADERS.register(new ShaderHolder(lodestonePath("nineslice/gui/nine_slice"), DefaultVertexFormat.POSITION_TEX_COLOR));
 
     public static ShaderHolder RADIAL_DISTORTED_SCREEN_LIGHT = SHADERS.register(new ShaderHolder(lodestonePath("screen/radial_distorted_light"), DefaultVertexFormat.POSITION_TEX_COLOR));
-
-    // Compute
-    public static ComputeProgram TEST = SHADERS.register(new ComputeProgram(LodestoneLib.lodestonePath("sdf")));
-
-    // Debug
-    public static ShaderHolder DEBUG_SDF = SHADERS.register(new ShaderHolder(LodestoneLib.lodestonePath("debug/sdf"), DefaultVertexFormat.POSITION));
-    public static ShaderHolder DEBUG_POS_TEX = SHADERS.register(new ShaderHolder(LodestoneLib.lodestonePath("debug/pos"), DefaultVertexFormat.POSITION_TEX));
-    public static ShaderHolder DEBUG_TRAIL = SHADERS.register(new ShaderHolder(LodestoneLib.lodestonePath("debug/trail"), DefaultVertexFormat.POSITION_TEX_COLOR));
-    public static ShaderHolder DEBUG_POS_TEX_MAT = SHADERS.register(new ShaderHolder(LodestoneLib.lodestonePath("debug/postex"), DefaultVertexFormat.POSITION_TEX));
 
     @SubscribeEvent
     public static void shaderRegistry(RegisterShadersEvent event) {

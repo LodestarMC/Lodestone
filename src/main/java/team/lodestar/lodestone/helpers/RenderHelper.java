@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import team.lodestar.lodestone.systems.rendering.rendeertype.LodestoneRenderType;
+import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterial;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,20 +25,13 @@ public class RenderHelper {
     public static final int FULL_BRIGHT = 15728880;
 
     public static Optional<ShaderInstance> getShader(RenderType type) {
-        if (type instanceof LodestoneRenderType renderType) {
-            Optional<Supplier<ShaderInstance>> shader = renderType.state.shaderState.shader;
+        if (type instanceof LodestoneMaterial material) {
+            var shader = material.getStateData().shaderState.shader;
             if (shader.isPresent()) {
                 return Optional.ofNullable(shader.get().get());
             }
         }
         return Optional.empty();
-    }
-
-    public static RenderStateShard.TransparencyStateShard getTransparencyShard(RenderType type) {
-        if (type instanceof LodestoneRenderType compositeRenderType) {
-            return compositeRenderType.state.transparencyState;
-        }
-        return null;
     }
 
     public static Vector3f parametricSphere(float u, float v, float r) {

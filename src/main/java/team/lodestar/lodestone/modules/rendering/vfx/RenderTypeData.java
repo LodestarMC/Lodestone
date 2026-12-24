@@ -1,13 +1,11 @@
-package team.lodestar.lodestone.systems.rendering.builder.rewrite;
+package team.lodestar.lodestone.modules.rendering.vfx;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import team.lodestar.lodestone.modules.rendering.LodestoneRenderingSystem;
+import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterialBuilder;
 import team.lodestar.lodestone.systems.rendering.LodestoneRenderLayer;
-import team.lodestar.lodestone.systems.rendering.rendeertype.LodestoneRenderTypeBuilder;
-
-import javax.annotation.Nonnull;
 
 public class RenderTypeData {
 
@@ -16,8 +14,8 @@ public class RenderTypeData {
 
     protected RenderType renderType;
 
-    public static RenderTypeData create(LodestoneRenderTypeBuilder builder) {
-        return create(builder.getRenderType());
+    public static RenderTypeData create(LodestoneMaterialBuilder builder) {
+        return create(builder.build());
     }
 
     public static RenderTypeData create(RenderType renderType) {
@@ -36,10 +34,6 @@ public class RenderTypeData {
     public RenderTypeData setBufferSource(MultiBufferSource bufferSource) {
         this.bufferSource = bufferSource;
         return this;
-    }
-
-    public RenderTypeData set(LodestoneRenderTypeBuilder builder) {
-        return set(builder.getRenderType());
     }
 
     public RenderTypeData set(RenderType renderType) {

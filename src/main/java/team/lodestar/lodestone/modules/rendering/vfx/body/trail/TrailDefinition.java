@@ -1,7 +1,6 @@
-package team.lodestar.lodestone.modules.rendering.trail;
+package team.lodestar.lodestone.modules.rendering.vfx.body.trail;
 
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public class TrailDefinition {
     private final int maxSegments;

@@ -19,7 +19,6 @@ import team.lodestar.lodestone.helpers.RenderHelper;
 import team.lodestar.lodestone.modules.rendering.LodestoneRenderingSystem;
 import team.lodestar.lodestone.systems.rendering.LodestoneRenderLayer;
 import team.lodestar.lodestone.systems.rendering.builder.data.CubeVertexData;
-import team.lodestar.lodestone.systems.rendering.rendeertype.LodestoneRenderTypeBuilder;
 import team.lodestar.lodestone.systems.rendering.trail.TrailPoint;
 import team.lodestar.lodestone.systems.rendering.trail.TrailPointBuilder;
 import team.lodestar.lodestone.systems.rendering.trail.TrailPointRenderData;
@@ -159,10 +158,6 @@ public class WorldVFXBuilder extends AbstractVFXBuilder {
     @Override
     public WorldVFXBuilder setFormat(VertexFormat format) {
         return (WorldVFXBuilder) super.setFormat(format);
-    }
-
-    public WorldVFXBuilder setRenderType(LodestoneRenderTypeBuilder renderType) {
-        return setRenderType(renderType.getRenderType());
     }
 
     public WorldVFXBuilder setRenderType(RenderType renderType) {

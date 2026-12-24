@@ -7,13 +7,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.neoforged.neoforge.client.event.RegisterShadersEvent;
 import team.lodestar.lodestone.LodestoneLib;
+import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterialBuilder;
+import team.lodestar.lodestone.modules.rendering.material.MaterialPreset;
 
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Supplier;
 
-public class ShaderHolder implements LodestoneShader {
+public class ShaderHolder implements LodestoneShader, MaterialPreset {
 
     protected final ResourceLocation shaderLocation;
     protected final VertexFormat shaderFormat;
@@ -25,6 +27,11 @@ public class ShaderHolder implements LodestoneShader {
     public ShaderHolder(ResourceLocation shaderLocation, VertexFormat shaderFormat) {
         this.shaderLocation = shaderLocation;
         this.shaderFormat = shaderFormat;
+    }
+
+    @Override
+    public LodestoneMaterialBuilder apply(LodestoneMaterialBuilder builder) {
+        return builder.shader(this);
     }
 
     public ExtendedShaderInstance createInstance(ResourceProvider provider) throws IOException {

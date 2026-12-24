@@ -11,10 +11,11 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
+import team.lodestar.lodestone.modules.rendering.LodestoneMaterials;
+import team.lodestar.lodestone.modules.rendering.material.LodestoneMaterial;
 import team.lodestar.lodestone.registry.client.*;
-import team.lodestar.lodestone.systems.rendering.rendeertype.*;
 import team.lodestar.lodestone.systems.rendering.shader.ShaderHolder;
-import team.lodestar.lodestone.systems.rendering.uniform.UniformData;
+import team.lodestar.lodestone.modules.rendering.uniform.UniformData;
 
 import java.util.HashMap;
 import java.util.function.*;
@@ -24,43 +25,43 @@ public class LodestoneWorldParticleRenderType implements ParticleRenderType {
     private final HashMap<Object, LodestoneWorldParticleRenderType> copies = new HashMap<>();
 
     public static final LodestoneWorldParticleRenderType ADDITIVE = new LodestoneWorldParticleRenderType(
-            LodestoneRenderTypes.ADDITIVE_PARTICLE, LodestoneShaders.PARTICLE, TextureAtlas.LOCATION_PARTICLES,
-            LodestoneRenderTypes.ADDITIVE_FUNCTION);
+            LodestoneMaterials.ADDITIVE_PARTICLE, LodestoneShaders.LODESTONE_PARTICLE, TextureAtlas.LOCATION_PARTICLES,
+            LodestoneMaterials.ADDITIVE_FUNCTION);
 
     public static final LodestoneWorldParticleRenderType TRANSPARENT = new LodestoneWorldParticleRenderType(
-            LodestoneRenderTypes.TRANSPARENT_PARTICLE, LodestoneShaders.PARTICLE, TextureAtlas.LOCATION_PARTICLES,
-            LodestoneRenderTypes.TRANSPARENT_FUNCTION);
+            LodestoneMaterials.TRANSPARENT_PARTICLE, LodestoneShaders.LODESTONE_PARTICLE, TextureAtlas.LOCATION_PARTICLES,
+            LodestoneMaterials.TRANSPARENT_FUNCTION);
 
     public static final LodestoneWorldParticleRenderType LUMITRANSPARENT = new LodestoneWorldParticleRenderType(
-            LodestoneRenderTypes.LUMITRANSPARENT_PARTICLE, LodestoneShaders.PARTICLE, TextureAtlas.LOCATION_PARTICLES,
-            LodestoneRenderTypes.TRANSPARENT_FUNCTION);
+            LodestoneMaterials.LUMITRANSPARENT_PARTICLE, LodestoneShaders.LODESTONE_PARTICLE, TextureAtlas.LOCATION_PARTICLES,
+            LodestoneMaterials.TRANSPARENT_FUNCTION);
 
     public static final LodestoneWorldParticleRenderType TERRAIN_SHEET = new LodestoneWorldParticleRenderType(
-            LodestoneRenderTypes.TRANSPARENT_BLOCK_PARTICLE, LodestoneShaders.PARTICLE, TextureAtlas.LOCATION_BLOCKS,
-            LodestoneRenderTypes.TRANSPARENT_FUNCTION);
+            LodestoneMaterials.TRANSPARENT_BLOCK_PARTICLE, LodestoneShaders.LODESTONE_PARTICLE, TextureAtlas.LOCATION_BLOCKS,
+            LodestoneMaterials.TRANSPARENT_FUNCTION);
 
     public static final LodestoneWorldParticleRenderType ADDITIVE_TERRAIN_SHEET = new LodestoneWorldParticleRenderType(
-            LodestoneRenderTypes.ADDITIVE_BLOCK_PARTICLE, LodestoneShaders.PARTICLE, TextureAtlas.LOCATION_BLOCKS,
-            LodestoneRenderTypes.ADDITIVE_FUNCTION);
+            LodestoneMaterials.ADDITIVE_BLOCK_PARTICLE, LodestoneShaders.LODESTONE_PARTICLE, TextureAtlas.LOCATION_BLOCKS,
+            LodestoneMaterials.ADDITIVE_FUNCTION);
 
-    public final LodestoneRenderType renderType;
+    public final LodestoneMaterial renderType;
     protected final Supplier<ShaderInstance> shader;
     protected final ResourceLocation texture;
     protected final Runnable blendFunction;
 
-    public LodestoneWorldParticleRenderType(LodestoneRenderType renderType, ShaderHolder shaderHolder, ResourceLocation texture, GlStateManager.SourceFactor srcAlpha, GlStateManager.DestFactor dstAlpha) {
+    public LodestoneWorldParticleRenderType(LodestoneMaterial renderType, ShaderHolder shaderHolder, ResourceLocation texture, GlStateManager.SourceFactor srcAlpha, GlStateManager.DestFactor dstAlpha) {
         this(renderType, shaderHolder.supplyShaderInstance(), texture, srcAlpha, dstAlpha);
     }
 
-    public LodestoneWorldParticleRenderType(LodestoneRenderType renderType, Supplier<ShaderInstance> shader, ResourceLocation texture, GlStateManager.SourceFactor srcAlpha, GlStateManager.DestFactor dstAlpha) {
+    public LodestoneWorldParticleRenderType(LodestoneMaterial renderType, Supplier<ShaderInstance> shader, ResourceLocation texture, GlStateManager.SourceFactor srcAlpha, GlStateManager.DestFactor dstAlpha) {
         this(renderType, shader, texture, () -> RenderSystem.blendFunc(srcAlpha, dstAlpha));
     }
 
-    public LodestoneWorldParticleRenderType(LodestoneRenderType renderType, ShaderHolder shaderHolder, ResourceLocation texture, Runnable blendFunction) {
+    public LodestoneWorldParticleRenderType(LodestoneMaterial renderType, ShaderHolder shaderHolder, ResourceLocation texture, Runnable blendFunction) {
         this(renderType, shaderHolder.supplyShaderInstance(), texture, blendFunction);
     }
 
-    public LodestoneWorldParticleRenderType(LodestoneRenderType renderType, Supplier<ShaderInstance> shader, ResourceLocation texture, Runnable blendFunction) {
+    public LodestoneWorldParticleRenderType(LodestoneMaterial renderType, Supplier<ShaderInstance> shader, ResourceLocation texture, Runnable blendFunction) {
         this.renderType = renderType;
         this.shader = shader;
         this.texture = texture;
@@ -79,7 +80,7 @@ public class LodestoneWorldParticleRenderType implements ParticleRenderType {
 
     public LodestoneWorldParticleRenderType withDepthFade() {
         if (!copies.containsKey("depth_fade")) {
-            LodestoneRenderType depthFade = renderType.copy("depth_fade", UniformData.DEPTH_FADE);
+            var depthFade = renderType.modify("depth_fade").uniform(UniformData.DEPTH_FADE).build();
             copies.put("depth_fade", new LodestoneWorldParticleRenderType(depthFade, shader, texture, blendFunction));
         }
         return copies.get("depth_fade");

@@ -2,7 +2,7 @@ package team.lodestar.lodestone.systems.rendering;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.RenderStateShard;
-import team.lodestar.lodestone.registry.client.*;
+import team.lodestar.lodestone.modules.rendering.LodestoneMaterials;
 
 public class StateShards extends RenderStateShard {
 
@@ -12,15 +12,7 @@ public class StateShards extends RenderStateShard {
 
     public static final TransparencyStateShard ADDITIVE_TRANSPARENCY = new TransparencyStateShard("additive_transparency", () -> {
         RenderSystem.enableBlend();
-        LodestoneRenderTypes.ADDITIVE_FUNCTION.run();
-    }, () -> {
-        RenderSystem.disableBlend();
-        RenderSystem.defaultBlendFunc();
-    });
-
-    public static final TransparencyStateShard NORMAL_TRANSPARENCY = new TransparencyStateShard("normal_transparency", () -> {
-        RenderSystem.enableBlend();
-        LodestoneRenderTypes.TRANSPARENT_FUNCTION.run();
+        LodestoneMaterials.ADDITIVE_FUNCTION.run();
     }, () -> {
         RenderSystem.disableBlend();
         RenderSystem.defaultBlendFunc();

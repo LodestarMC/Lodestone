@@ -1,4 +1,4 @@
-package team.lodestar.lodestone.systems.rendering.builder.rewrite.data;
+package team.lodestar.lodestone.modules.rendering.vfx.data.vertex;
 
 import com.mojang.blaze3d.vertex.VertexFormatElement;
 
